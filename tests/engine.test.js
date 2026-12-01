@@ -41,3 +41,18 @@ const rk=[...Array(28)].map((_,i)=>({rank:i+1,n:'Student number '+(i+1)+' with a
 fs.writeFileSync(__dirname+'/out_board.pdf',boardPdf(c,{name:'Fab and Weld Group B'},rk,'best',80,[80,70,60,90]));
 console.log('score',sc.s,'pdfs written');
 `);
+// practice mode checks
+eval(require('fs').readFileSync(__dirname+'/../src/bank.js','utf8').replace(/if \(typeof module[^\n]*/,'') + app.replace(/^const LOS[\s\S]*?^\];/m,'') + `
+for (const lo of [1,2,3,4]) {
+  store.delete('u301.seen');
+  const r = buildPractice('P', '', lo); const n = r.qs.length;
+  const per = {}; r.qs.forEach(q => { if (q.lo !== lo) throw 'wrong lo'; (per[q.cid] = per[q.cid] || []).push(q.vi); });
+  const twice = Object.values(per).every(v => v.length === 2 && v[0] !== v[1]);
+  let adj = 0; for (let i = 1; i < n; i++) if (r.qs[i].cid === r.qs[i-1].cid) adj++;
+  // after a mock, practice should avoid the mock's versions
+  store.delete('u301.seen'); const m = buildRun('P',''); const mv = new Map(m.qs.map(q=>[q.cid,q.vi]));
+  const p2 = buildPractice('P','',lo); const clash = p2.qs.filter(q => mv.get(q.cid) === q.vi).length;
+  console.log('LO'+lo, 'questions', n, 'each topic twice with different versions:', twice, 'adjacent repeats:', adj, 'reuse of mock versions:', clash);
+}
+console.log('recommend', JSON.stringify(recommendFrom([54,100,56,100])), JSON.stringify(recommendFrom([65,72,90,85])), JSON.stringify(recommendFrom([80,90,85,100])));
+`);

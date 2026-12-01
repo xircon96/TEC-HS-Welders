@@ -79,6 +79,13 @@ ul.tips{padding-left:20px;margin:6px 0 0}ul.tips li{margin-bottom:8px}
 .rev p{margin:2px 0;font-size:15px}
 .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;line-height:1.5;white-space:nowrap}
 .facts .pill{font-size:16px;padding:4px 14px}
+.opt:disabled{opacity:1;cursor:default}
+.opt.right{border:2px solid #15803d;background:#ecf7ef;padding:11px 13px}.opt.right .l{background:#15803d;border-color:#15803d;color:#fff}
+.opt.wrong{border:2px solid #c62828;background:#fdeeee;padding:11px 13px}.opt.wrong .l{background:#c62828;border-color:#c62828;color:#fff}
+.fb{border-left:5px solid;padding:12px 16px;margin-top:14px;background:var(--soft);border-radius:0 4px 4px 0}.fb p{margin:0 0 6px}.fb.good{border-color:#15803d}.fb.badf{border-color:#c62828}
+.nav button.okq{background:#15803d;color:#fff;border-color:#15803d}.nav button.noq{background:#c62828;color:#fff;border-color:#c62828}
+.legend i.ok{background:#15803d;border-color:#15803d}.legend i.no{background:#c62828;border-color:#c62828}
+.recbox{border:2px solid var(--ink);border-radius:6px;padding:14px 16px;margin-top:14px}.recbox p{margin:0}.recbox.rec{border-color:#c62828;background:#fdf3f3}.recbox.sug{border-color:#f59e0b;background:#fff8eb}.recbox.none{border-color:#15803d;background:#f0f8f2}
 .badge{display:inline-block;border:1px solid var(--ink);border-radius:3px;padding:1px 8px;font-size:13px;font-weight:600}
 /* board */
 .scroll{overflow-x:auto}
@@ -986,20 +993,61 @@ function decodeResult(code) {
 }
 
 /* ---------- building a test ---------- */
+function newId() { return Date.now().toString(36) + Math.floor(rnd() * 1e6).toString(36); }
+function makeQ(c, vi) {
+  const v = c.v[vi], ans = pick(v.a), opts = shuffle([ans].concat(shuffle(v.d).slice(0, 3)));
+  return {cid:c.id, lo:c.lo, ac:c.ac, topic:c.topic, vi, stem:pick(v.s), opts, k:opts.indexOf(ans)};
+}
 function buildRun(name, code) {
   const seen = load("seen", {});
   const qs = BANK.map(c => {
     const all = c.v.map((_, i) => i);
     let pool = all.filter(i => !(seen[c.id] || []).includes(i)); if (!pool.length) pool = all;
-    const vi = pick(pool), v = c.v[vi];
-    const ans = pick(v.a);
-    const opts = shuffle([ans].concat(shuffle(v.d).slice(0, 3)));
+    const vi = pick(pool);
     seen[c.id] = (seen[c.id] || []).concat(vi).slice(-(c.v.length - 1));
-    return {cid:c.id, lo:c.lo, ac:c.ac, topic:c.topic, vi, stem:pick(v.s), opts, k:opts.indexOf(ans)};
+    return makeQ(c, vi);
   });
   save("seen", seen);
-  const run = {id:Date.now().toString(36) + Math.floor(rnd() * 1e6).toString(36), name, code, start:Date.now(), qs:shuffle(qs), ans:Array(TOTAL_Q).fill(-1), flag:Array(TOTAL_Q).fill(false), cur:0};
+  const run = {mode:"mock", id:newId(), name, code, start:Date.now(), qs:shuffle(qs), ans:Array(TOTAL_Q).fill(-1), flag:Array(TOTAL_Q).fill(false), cur:0};
   save("run", run); return run;
+}
+/* Outcome practice: every topic in one outcome twice, two different versions, freshest versions first.
+   Round 1 covers each topic once, round 2 revisits each topic with a different version. */
+function buildPractice(name, code, lo) {
+  const seen = load("seen", {}), r1 = [], r2 = [];
+  BANK.filter(c => c.lo === lo).forEach(c => {
+    const all = c.v.map((_, i) => i), used = seen[c.id] || [];
+    const order = shuffle(all.filter(i => !used.includes(i))).concat(shuffle(all.filter(i => used.includes(i))));
+    r1.push(makeQ(c, order[0])); r2.push(makeQ(c, order[1]));
+    seen[c.id] = used.concat(order[0], order[1]).slice(-(c.v.length - 1));
+  });
+  save("seen", seen);
+  const a = shuffle(r1), b = shuffle(r2);
+  if (b.length > 1 && b[0].cid === a[a.length - 1].cid) b.push(b.shift());
+  const qs = a.concat(b);
+  const run = {mode:"lo", lo, id:newId(), name, code, start:Date.now(), qs, ans:Array(qs.length).fill(-1), flag:Array(qs.length).fill(false), cur:0};
+  save("run", run); return run;
+}
+const PRACTICE_N = l => 2 * LOS[l - 1].q;
+/* Recommend outcome practice: any outcome below 60% (Fail band) is recommended, weakest first.
+   If none, the weakest outcome below 80% is suggested. */
+function recommendFrom(pcts) {
+  const all = pcts.map((p, i) => ({n:i + 1, p})).sort((a, b) => a.p - b.p);
+  const weak = all.filter(x => x.p < 60);
+  if (weak.length) return {level:"rec", list:weak};
+  return all[0].p < 80 ? {level:"sug", list:[all[0]]} : {level:"none", list:[]};
+}
+function practiceButtons(pcts, primaryOnly) {
+  const R = pcts ? recommendFrom(pcts) : {level:"none", list:[]}, recd = R.list.map(x => x.n);
+  return LOS.map(l => { const on = recd.includes(l.n); if (primaryOnly && !on) return "";
+    return `<button type="button" class="${on ? "" : "ghost"}" data-practise="${l.n}">Practise Outcome ${l.n} (${PRACTICE_N(l.n)} questions)${on ? (R.level === "rec" ? " &middot; Recommended" : " &middot; Suggested") : ""}</button>`; }).join("");
+}
+function bindPractise(getWho) {
+  document.querySelectorAll("[data-practise]").forEach(b => b.onclick = () => {
+    const who = getWho(); if (!who) return;
+    if (load("run", null)) { viewHome("Resume or abandon the test in progress first."); return; }
+    drop("last"); viewTest(buildPractice(who.name, who.code, +b.dataset.practise));
+  });
 }
 const byId = Object.fromEntries(BANK.map(c => [c.id, c]));
 function explain(q) { return byId[q.cid].v[q.vi].e; }
@@ -1039,23 +1087,28 @@ let timerId = null;
 function viewHome(msg) {
   clearInterval(timerId); window.scrollTo(0, 0);
   const run = load("run", null);
-  const resume = run && Date.now() - run.start < TEST_SECONDS * 1000 ? run : null;
+  const resume = run && (run.mode === "lo" || Date.now() - run.start < TEST_SECONDS * 1000) ? run : null;
   if (run && !resume) { finish(run, true); return; }
   const last = load("lastName", ""), lastCode = load("lastCode", "");
+  const mine = last ? load("results", []).filter(r => r.n.toLowerCase() === last.toLowerCase()).sort((a, b) => b.ts - a.ts)[0] : null;
+  const myRec = mine ? LOS.map((l, i) => pct(mine.lo[i], l.q)) : null;
   app.innerHTML = `
   <section class="card">
     <h1>Practice test</h1>
     <p class="lead">40 multiple-choice questions in 60 minutes, spread across the four learning outcomes in the same proportions as the City &amp; Guilds unit 301 test specification. Every attempt covers the same 40 topics, but the questions are drawn from several versions of each, reworded and shuffled, so no two tests are the same.</p>
     <div class="facts">${LOS.map(l => `<div><b>${l.q}</b><span>Outcome ${l.n}: ${esc(l.t)}</span></div>`).join("")}</div>
-    ${resume ? `<div class="card" style="margin-top:18px;background:var(--soft)"><b>Test in progress for ${esc(resume.name)}.</b> ${fmtTime(TEST_SECONDS - (Date.now() - resume.start) / 1000)} left.<div class="row"><button id="resume">Resume test</button><button class="ghost" id="abandon">Abandon it</button></div></div>` : ""}
+    ${resume ? `<div class="card" style="margin-top:18px;background:var(--soft)"><b>${resume.mode === "lo" ? "Outcome " + resume.lo + " practice" : "Test"} in progress for ${esc(resume.name)}.</b> ${resume.mode === "lo" ? resume.ans.filter(x => x >= 0).length + " of " + resume.qs.length + " answered." : fmtTime(TEST_SECONDS - (Date.now() - resume.start) / 1000) + " left."}<div class="row"><button id="resume">Resume test</button><button class="ghost" id="abandon">Abandon it</button></div></div>` : ""}
     <form id="startForm" autocomplete="off" novalidate>
       <label for="nm">Your full name</label>
       <input type="text" id="nm" maxlength="40" value="${esc(last)}">
       <label for="cc">Class code (from your tutor)</label>
       <input type="text" id="cc" maxlength="14" placeholder="U301-XXXXXX" value="${esc(lastCode)}">
       <div class="hint">Leave blank to practise on your own. With a code, your result can go on the class leaderboard.</div>
-      <div class="row"><button type="submit">Start test</button></div>
+      <div class="row"><button type="submit">Start full mock test</button></div>
       <p class="msg ${msg ? "err" : ""}" id="startMsg">${msg ? esc(msg) : ""}</p>
+      <h2 style="margin-top:18px">Or practise one learning outcome</h2>
+      <p class="hint" style="margin-bottom:0">Every topic in that outcome comes up twice, in two different versions, and you see the answer and explanation straight after each question. Untimed, and not added to the leaderboard.${myRec ? " Recommended outcomes are based on your last mock test on this computer." : ""}</p>
+      <div class="row">${practiceButtons(myRec)}</div>
     </form>
   </section>
   <div class="grid2">
@@ -1076,18 +1129,18 @@ function viewHome(msg) {
     document.getElementById("resume").onclick = () => viewTest(resume);
     document.getElementById("abandon").onclick = async () => { if (await ask("Abandon this test?", "<p>The answers so far will be deleted and no result will be saved.</p>", [{t:"Abandon", v:1}, {t:"Keep it", v:0, ghost:1}])) { drop("run"); viewHome(); } };
   }
-  document.getElementById("startForm").onsubmit = e => {
-    e.preventDefault();
+  const readWho = () => {
     const name = cleanName(document.getElementById("nm").value);
     const raw = document.getElementById("cc").value.trim(), code = normCode(raw);
     const m = document.getElementById("startMsg"); m.className = "msg err";
-    if (name.length < 2) { m.textContent = "Enter your full name (at least 2 characters)."; return; }
-    if (!/^[\p{L}][\p{L} .'\-]*$/u.test(name)) { m.textContent = "Use letters, spaces, hyphens and apostrophes only in your name."; return; }
-    if (raw && !validCode(code)) { m.textContent = "That class code is not valid. Check it with your tutor, or leave it blank."; return; }
-    if (resume) { m.textContent = "Resume or abandon the test in progress first."; return; }
-    save("lastName", name); save("lastCode", code);
-    viewTest(buildRun(name, code));
+    if (name.length < 2) { m.textContent = "Enter your full name (at least 2 characters)."; return null; }
+    if (!/^[\p{L}][\p{L} .'\-]*$/u.test(name)) { m.textContent = "Use letters, spaces, hyphens and apostrophes only in your name."; return null; }
+    if (raw && !validCode(code)) { m.textContent = "That class code is not valid. Check it with your tutor, or leave it blank."; return null; }
+    if (resume) { m.textContent = "Resume or abandon the test in progress first."; return null; }
+    save("lastName", name); save("lastCode", code); return {name, code};
   };
+  document.getElementById("startForm").onsubmit = e => { e.preventDefault(); const who = readWho(); if (who) viewTest(buildRun(who.name, who.code)); };
+  bindPractise(readWho);
   document.getElementById("boardForm").onsubmit = e => {
     e.preventDefault(); const code = normCode(document.getElementById("bc").value);
     if (!validCode(code)) { const m = document.getElementById("boardMsg"); m.className = "msg err"; m.textContent = "Enter a valid class code, for example U301-K7QX4M."; return; }
@@ -1101,28 +1154,30 @@ function viewHome(msg) {
   };
   document.getElementById("wipe").onclick = async () => {
     if (!(await ask("Clear all data?", "<p>This deletes every result, leaderboard, class code and test in progress stored in this browser. It cannot be undone.</p>", [{t:"Delete everything", v:1}, {t:"Cancel", v:0, ghost:1}]))) return;
-    ["run", "seen", "results", "classes", "lastName", "lastCode", "last"].forEach(drop);
+    ["run", "seen", "results", "practice", "classes", "lastName", "lastCode", "last"].forEach(drop);
     viewHome(); const w = document.getElementById("wipeMsg"); if (w) { w.className = "msg ok"; w.textContent = "All data on this computer has been cleared."; }
   };
 }
 
 /* ================= TEST ================= */
 let RUN = null;
+const isP = () => RUN && RUN.mode === "lo";
 function viewTest(run) {
   RUN = run; window.scrollTo(0, 0);
+  const P = run.mode === "lo";
   app.innerHTML = `
-  <div class="bar"><span><b>${esc(run.name)}</b>${run.code ? " &middot; " + esc(run.code) : ""}</span><span>Time left <span class="timer" id="tm" aria-live="off"></span></span></div>
+  <div class="bar"><span><b>${esc(run.name)}</b>${run.code ? " &middot; " + esc(run.code) : ""}${P ? " &middot; Outcome " + run.lo + " practice" : ""}</span><span>${P ? "Time" : "Time left"} <span class="timer" id="tm" aria-live="off"></span></span></div>
+  ${P ? `<p class="hint" style="margin-top:-10px">Outcome ${run.lo}: ${esc(LOS[run.lo - 1].t)}. You will see the answer after each question.</p>` : ""}
   <div id="qbox"></div>
-  <div class="ctrl"><button class="ghost" id="prev">Previous</button><button class="ghost" id="flag"></button><span class="sp"></span><button id="next">Next</button></div>
+  <div class="ctrl"><button class="ghost" id="prev">Previous</button>${P ? "" : `<button class="ghost" id="flag"></button>`}<span class="sp"></span><button id="next">Next</button></div>
   <section class="card"><h2>Questions</h2>
-    <div class="legend"><span><i class="a"></i>Answered</span><span><i></i>Not answered</span><span><i class="f"></i>Flagged for review</span></div>
+    <div class="legend">${P ? `<span><i class="ok"></i>Correct</span><span><i class="no"></i>Incorrect</span><span><i></i>Not answered</span>` : `<span><i class="a"></i>Answered</span><span><i></i>Not answered</span><span><i class="f"></i>Flagged for review</span>`}</div>
     <div class="nav" id="nav"></div>
-    <p class="keys">Keyboard: 1 to 4 or A to D choose an answer, arrow keys move, F flags.</p>
-    <div class="row"><button id="finish">Finish and submit</button><span class="hint" id="cnt"></span></div>
+    <p class="keys">Keyboard: 1 to 4 or A to D choose an answer, arrow keys move${P ? "" : ", F flags"}.</p>
+    <div class="row"><button id="finish">${P ? "Finish practice" : "Finish and submit"}</button><span class="hint" id="cnt"></span></div>
   </section>`;
   document.getElementById("prev").onclick = () => go(RUN.cur - 1);
-  document.getElementById("next").onclick = () => go(RUN.cur + 1);
-  document.getElementById("flag").onclick = () => { RUN.flag[RUN.cur] = !RUN.flag[RUN.cur]; save("run", RUN); drawQ(); };
+  if (!P) document.getElementById("flag").onclick = () => { RUN.flag[RUN.cur] = !RUN.flag[RUN.cur]; save("run", RUN); drawQ(); };
   document.getElementById("finish").onclick = confirmFinish;
   tick(); clearInterval(timerId); timerId = setInterval(tick, 1000);
   drawQ();
@@ -1130,32 +1185,41 @@ function viewTest(run) {
 function left() { return TEST_SECONDS - (Date.now() - RUN.start) / 1000; }
 function tick() {
   const t = document.getElementById("tm"); if (!t || !RUN) { clearInterval(timerId); return; }
+  if (isP()) { t.textContent = fmtTime((Date.now() - RUN.start) / 1000); return; }
   const l = left(); t.textContent = fmtTime(l); t.classList.toggle("low", l <= 300);
   if (l <= 0) { clearInterval(timerId); finish(RUN, true); }
 }
-function go(i) { if (i < 0 || i >= TOTAL_Q) return; RUN.cur = i; save("run", RUN); drawQ(); document.getElementById("qbox").scrollIntoView({block:"nearest"}); }
+function go(i) { if (i < 0 || i >= RUN.qs.length) return; RUN.cur = i; save("run", RUN); drawQ(); document.getElementById("qbox").scrollIntoView({block:"nearest"}); }
 function drawQ() {
-  const q = RUN.qs[RUN.cur], a = RUN.ans[RUN.cur];
+  const N = RUN.qs.length, q = RUN.qs[RUN.cur], a = RUN.ans[RUN.cur], P = isP(), lock = P && a >= 0, ok = a === q.k;
   document.getElementById("qbox").innerHTML = `
-    <div class="qnum">Question ${RUN.cur + 1} of ${TOTAL_Q}</div>
+    <div class="qnum">Question ${RUN.cur + 1} of ${N}${P ? " &middot; " + esc(q.topic) : ""}</div>
     <p class="stem" id="stem">${esc(q.stem)}</p>
     <div class="opts" role="radiogroup" aria-labelledby="stem">${q.opts.map((o, i) =>
-      `<button class="opt" role="radio" aria-checked="${a === i}" data-i="${i}"><span class="l">${LETTERS[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>`;
+      `<button class="opt${lock && i === q.k ? " right" : ""}${lock && i === a && !ok ? " wrong" : ""}" role="radio" aria-checked="${a === i}" data-i="${i}"${lock ? " disabled" : ""}><span class="l">${LETTERS[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>
+    ${lock ? `<div class="fb ${ok ? "good" : "badf"}" role="status"><p><b>${ok ? "Correct." : "Not quite."}</b> ${ok ? "" : "The answer is " + LETTERS[q.k] + ". " + esc(q.opts[q.k]) + "."}</p><p>${esc(explain(q))}</p><p class="hint">Tip: ${esc(byId[q.cid].tip)}</p></div>` : ""}`;
   document.querySelectorAll(".opt").forEach(b => b.onclick = () => choose(+b.dataset.i));
   document.getElementById("prev").disabled = RUN.cur === 0;
-  const nx = document.getElementById("next"); nx.textContent = RUN.cur === TOTAL_Q - 1 ? "Review and finish" : "Next";
-  nx.onclick = RUN.cur === TOTAL_Q - 1 ? confirmFinish : () => go(RUN.cur + 1);
-  document.getElementById("flag").textContent = RUN.flag[RUN.cur] ? "Remove flag" : "Flag for review";
-  document.getElementById("nav").innerHTML = RUN.qs.map((_, i) =>
-    `<button data-i="${i}" class="${RUN.ans[i] >= 0 ? "ans" : ""} ${RUN.flag[i] ? "flg" : ""} ${i === RUN.cur ? "cur" : ""}" aria-label="Question ${i + 1}${RUN.ans[i] >= 0 ? ", answered" : ", not answered"}${RUN.flag[i] ? ", flagged" : ""}">${i + 1}</button>`).join("");
+  const nx = document.getElementById("next"), lastQ = RUN.cur === N - 1;
+  nx.textContent = lastQ ? (P ? "Finish practice" : "Review and finish") : "Next";
+  nx.onclick = lastQ ? confirmFinish : () => go(RUN.cur + 1);
+  if (!P) document.getElementById("flag").textContent = RUN.flag[RUN.cur] ? "Remove flag" : "Flag for review";
+  document.getElementById("nav").innerHTML = RUN.qs.map((qq, i) => {
+    const an = RUN.ans[i] >= 0, cls = P ? (an ? (RUN.ans[i] === qq.k ? "okq" : "noq") : "") : (an ? "ans" : "");
+    const lab = P ? (an ? (RUN.ans[i] === qq.k ? ", correct" : ", incorrect") : ", not answered") : (an ? ", answered" : ", not answered") + (RUN.flag[i] ? ", flagged" : "");
+    return `<button data-i="${i}" class="${cls} ${!P && RUN.flag[i] ? "flg" : ""} ${i === RUN.cur ? "cur" : ""}" aria-label="Question ${i + 1}${lab}">${i + 1}</button>`; }).join("");
   document.querySelectorAll("#nav button").forEach(b => b.onclick = () => go(+b.dataset.i));
   const n = RUN.ans.filter(x => x >= 0).length;
-  document.getElementById("cnt").textContent = n + " of " + TOTAL_Q + " answered";
+  document.getElementById("cnt").textContent = n + " of " + N + " answered" + (P && n ? ", " + RUN.qs.filter((qq, i) => RUN.ans[i] === qq.k).length + " correct so far" : "");
 }
-function choose(i) { RUN.ans[RUN.cur] = i; save("run", RUN); drawQ(); }
+function choose(i) { if (isP() && RUN.ans[RUN.cur] >= 0) return; RUN.ans[RUN.cur] = i; save("run", RUN); drawQ(); }
 async function confirmFinish() {
-  const un = RUN.ans.filter(x => x < 0).length, fl = RUN.flag.filter(Boolean).length;
-  const ok = await ask("Submit your test?", `<p>${TOTAL_Q - un} of ${TOTAL_Q} answered.${un ? ` <b>${un} not answered.</b> An unanswered question scores zero, so it is worth choosing your best option.` : ""}${fl ? ` ${fl} flagged for review.` : ""}</p><p>Time left: ${fmtTime(left())}. You cannot change answers after submitting.</p>`,
+  const N = RUN.qs.length, un = RUN.ans.filter(x => x < 0).length, fl = RUN.flag.filter(Boolean).length;
+  if (isP()) {
+    if (un && !(await ask("Finish practice?", `<p>${N - un} of ${N} answered. The ${un} unanswered question${un > 1 ? "s" : ""} will count as incorrect.</p>`, [{t:"Finish practice", v:1}, {t:"Keep going", v:0, ghost:1}]))) return;
+    finish(RUN, false); return;
+  }
+  const ok = await ask("Submit your test?", `<p>${N - un} of ${N} answered.${un ? ` <b>${un} not answered.</b> An unanswered question scores zero, so it is worth choosing your best option.` : ""}${fl ? ` ${fl} flagged for review.` : ""}</p><p>Time left: ${fmtTime(left())}. You cannot change answers after submitting.</p>`,
     [{t:"Submit test", v:1}, {t:"Go back", v:0, ghost:1}]);
   if (ok) finish(RUN, false);
 }
@@ -1166,7 +1230,7 @@ document.addEventListener("keydown", e => {
   if (k in m) { choose(m[k]); e.preventDefault(); }
   else if (k === "arrowright") { go(RUN.cur + 1); e.preventDefault(); }
   else if (k === "arrowleft") { go(RUN.cur - 1); e.preventDefault(); }
-  else if (k === "f") { RUN.flag[RUN.cur] = !RUN.flag[RUN.cur]; save("run", RUN); drawQ(); }
+  else if (k === "f" && !isP()) { RUN.flag[RUN.cur] = !RUN.flag[RUN.cur]; save("run", RUN); drawQ(); }
 });
 
 /* ================= RESULTS ================= */
@@ -1177,6 +1241,13 @@ function score(run) {
 }
 function finish(run, timedOut) {
   clearInterval(timerId);
+  if (run.mode === "lo") {
+    const s = run.qs.filter((q, i) => run.ans[i] === q.k).length;
+    const rec = {id:run.id, n:run.name, c:run.code, lo:run.lo, s, t:run.qs.length, d:Math.round((Date.now() - run.start) / 1000), ts:Date.now()};
+    const pr = load("practice", []); if (!pr.some(r => r.id === rec.id)) { pr.push(rec); save("practice", pr.slice(-300)); }
+    drop("run"); RUN = null;
+    const done = {run, rec, practice:true}; save("last", done); viewPractice(done); return;
+  }
   const {s, lo} = score(run);
   const d = Math.min(TEST_SECONDS, Math.round((Date.now() - run.start) / 1000));
   const rec = {id:run.id, n:run.name, c:run.code, s, t:TOTAL_Q, d, ts:Date.now(), lo};
@@ -1195,6 +1266,15 @@ function analysis(done) {
     if (!seenT.has(x.q.cid)) { seenT.add(x.q.cid); weakTopics.push(byId[x.q.cid]); } });
   const order = los.slice().sort((a, b) => a.p - b.p);
   return {los, wrong, weakTopics, order, p:pct(rec.s, rec.t)};
+}
+function recText(R) {
+  if (R.level === "rec") return "Recommended next step: practise " + R.list.map(x => "Outcome " + x.n + " (" + x.p + "%)").join(", then ") + ". " + (R.list.length > 1 ? "These outcomes are" : "This outcome is") + " in the Fail band.";
+  if (R.level === "sug") return "Suggested next step: practise Outcome " + R.list[0].n + " (" + R.list[0].p + "%), your weakest outcome, to move it up a band.";
+  return "Every outcome is at Distinction. Take another full mock test to keep it sharp.";
+}
+function recBox(A) {
+  const R = recommendFrom(A.los.map(l => l.p));
+  return `<div class="recbox ${R.level}"><p><b>${esc(recText(R))}</b></p>${R.list.length ? `<div class="row" style="margin-top:8px">${practiceButtons(A.los.map(l => l.p), true)}</div>` : ""}</div>`;
 }
 const EXAM_TIPS = [
   "You have 60 minutes for 40 questions, which is 90 seconds each. If a question takes longer, flag it and come back.",
@@ -1221,11 +1301,15 @@ function viewResults(done) {
       <div><b>${rec.c ? esc(rec.c) : "None"}</b><span>${cls && cls.name ? esc(cls.name) : "Class code"}</span></div>
     </div>
     <p class="hint">${esc(BAND_NOTE)}</p>
+    ${recBox(A)}
     <div class="row"><button id="pdf">Download results PDF</button><button class="ghost" id="again">Take another test</button>${rec.c ? `<button class="ghost" id="lb">Class leaderboard</button>` : ""}<button class="ghost" id="home">Home</button></div>
     <p class="msg" id="pdfMsg"></p>
   </section>
   <section class="card"><h2>Performance by learning outcome</h2>
     ${A.los.map(l => `<div class="lorow"><span>Outcome ${l.n}: ${esc(l.t)}</span><span class="num">${l.got} / ${l.q}</span><span class="num">${pill(l.p, l.p + "%")}</span><div class="meter" aria-hidden="true"><i style="width:${l.p}%;background:${bandOf(l.p).c}"></i></div></div>`).join("")}
+    <h3>Practise one outcome</h3>
+    <p class="hint">Each topic in the outcome twice, with the answer and explanation after every question.</p>
+    <div class="row" style="margin-top:8px">${practiceButtons(A.los.map(l => l.p))}</div>
   </section>
   <section class="card"><h2>Where to improve</h2>
     ${A.wrong.length === 0 ? "<p>Full marks. Try again to meet different versions of the same topics.</p>" : `
@@ -1240,20 +1324,12 @@ function viewResults(done) {
     ${rec.c ? `<textarea id="rcode" readonly aria-label="Result code">${esc(code)}</textarea><div class="row"><button class="ghost" id="copy">Copy result code</button></div><p class="msg" id="copyMsg"></p>` : ""}
   </section>
   <section class="card"><h2>Answer review</h2>
-    <div class="row" style="margin-top:0"><button class="ghost" id="fWrong">Show incorrect only (${A.wrong.length})</button><button class="ghost" id="fAll">Show all 40</button></div>
+    <div class="row" style="margin-top:0"><button class="ghost" id="fWrong">Show incorrect only (${A.wrong.length})</button><button class="ghost" id="fAll">Show all ${run.qs.length}</button></div>
     <div id="rev"></div>
   </section>`;
-  const drawRev = onlyWrong => {
-    document.getElementById("rev").innerHTML = run.qs.map((q, i) => {
-      const a = run.ans[i], ok = a === q.k; if (onlyWrong && ok) return "";
-      return `<div class="rev"><div class="tag">Question ${i + 1} &middot; Outcome ${q.lo}, AC ${q.ac} &middot; ${esc(q.topic)}</div>
-        <p class="st">${esc(q.stem)}</p>
-        <p><span class="${ok ? "ok" : "no"}">${ok ? "Correct" : a < 0 ? "Not answered" : "Incorrect"}</span>${a >= 0 && !ok ? `. Your answer: ${LETTERS[a]}. ${esc(q.opts[a])}` : ""}</p>
-        <p>Correct answer: <b>${LETTERS[q.k]}. ${esc(q.opts[q.k])}</b></p>
-        <p class="hint">Why: ${esc(explain(q))}</p></div>`;
-    }).join("") || "<p>No incorrect answers.</p>";
-  };
+  const drawRev = onlyWrong => { document.getElementById("rev").innerHTML = reviewHtml(run, onlyWrong); };
   drawRev(A.wrong.length > 0);
+  bindPractise(() => ({name:rec.n, code:rec.c}));
   document.getElementById("fWrong").onclick = () => drawRev(true);
   document.getElementById("fAll").onclick = () => drawRev(false);
   document.getElementById("pdf").onclick = () => saveFile("Unit301_" + rec.n.replace(/[^\p{L}0-9]+/gu, "_") + "_" + new Date(rec.ts).toISOString().slice(0, 10) + ".pdf", resultPdf(done), document.getElementById("pdfMsg"));
@@ -1267,6 +1343,68 @@ function viewResults(done) {
       catch (e) { ta.focus(); ta.select(); m.className = "msg"; m.textContent = "Copying is blocked here. The code is selected: press Ctrl+C (Cmd+C on a Mac)."; }
     };
   }
+}
+
+/* ================= OUTCOME PRACTICE RESULTS ================= */
+function practiceAnalysis(done) {
+  const {run, rec} = done, p = pct(rec.s, rec.t);
+  const topics = BANK.filter(c => c.lo === rec.lo).map(c => {
+    const qi = run.qs.map((q, i) => ({q, i})).filter(x => x.q.cid === c.id);
+    return {c, got:qi.filter(x => run.ans[x.i] === x.q.k).length, of:qi.length};
+  });
+  const hist = load("practice", []).filter(r => r.lo === rec.lo && r.n.toLowerCase() === rec.n.toLowerCase() && r.id !== rec.id).sort((a, b) => b.ts - a.ts).slice(0, 5);
+  const next = p >= 80 ? "Strong result. Recommended next step: take a full mock test to check this holds up under exam conditions."
+    : "Recommended next step: repeat Outcome " + rec.lo + " practice. You will get different versions of the same topics. Aim for 80% (Distinction) before your next full mock.";
+  return {p, topics, hist, next, weak:topics.filter(t => t.got < t.of)};
+}
+function viewPractice(done) {
+  window.scrollTo(0, 0);
+  const {run, rec} = done, A = practiceAnalysis(done), L = LOS[rec.lo - 1], B = bandOf(A.p);
+  const full = A.topics.filter(t => t.got === t.of).length;
+  app.innerHTML = `
+  <section class="card">
+    <p class="hint" style="margin-bottom:4px">Outcome ${rec.lo} practice: ${esc(L.t)}</p>
+    <h1>${esc(rec.n)}: ${rec.s} out of ${rec.t}</h1>
+    <div class="facts">
+      <div style="border-color:${B.c}"><b style="color:${B.c === "#f59e0b" ? "#b45309" : B.c}">${A.p}%</b><span>Score</span></div>
+      <div style="border-color:${B.c}"><b>${pill(A.p)}</b><span>Result band</span></div>
+      <div><b>${full} of ${A.topics.length}</b><span>Topics fully correct</span></div>
+      <div><b>${fmtTime(rec.d)}</b><span>Time taken</span></div>
+    </div>
+    <p class="hint">${esc(BAND_NOTE)}</p>
+    <div class="recbox ${A.p >= 80 ? "none" : "rec"}"><p><b>${esc(A.next)}</b></p></div>
+    <div class="row">${A.p >= 80 ? `<button id="mock">Take a full mock test</button><button class="ghost" id="again">Practise Outcome ${rec.lo} again</button>` : `<button id="again">Practise Outcome ${rec.lo} again</button><button class="ghost" id="mock">Take a full mock test</button>`}<button class="ghost" id="pdf">Download practice PDF</button><button class="ghost" id="home">Home</button></div>
+    <p class="msg" id="pdfMsg"></p>
+  </section>
+  ${A.hist.length ? `<section class="card"><h2>Your progress on Outcome ${rec.lo}</h2>
+    <div class="lorow"><span>This attempt, ${esc(fmtDate(rec.ts))}</span><span class="num">${rec.s} / ${rec.t}</span><span class="num">${pill(A.p, A.p + "%")}</span></div>
+    ${A.hist.map(h => `<div class="lorow"><span>${esc(fmtDate(h.ts))}</span><span class="num">${h.s} / ${h.t}</span><span class="num">${pill(pct(h.s, h.t), pct(h.s, h.t) + "%")}</span></div>`).join("")}
+    <p class="hint" style="margin-top:8px">${A.p > pct(A.hist[0].s, A.hist[0].t) ? "Up " + (A.p - pct(A.hist[0].s, A.hist[0].t)) + " points on your previous attempt." : A.p === pct(A.hist[0].s, A.hist[0].t) ? "Same as your previous attempt." : "Down " + (pct(A.hist[0].s, A.hist[0].t) - A.p) + " points on your previous attempt. Read the tips below and try again."}</p></section>` : ""}
+  <section class="card"><h2>Topic by topic</h2>
+    ${A.topics.map(t => `<div class="lorow"><span><b>${esc(t.c.topic)}</b> <span class="hint">AC ${t.c.ac}</span></span><span class="num">${t.got} / ${t.of}</span><span class="num">${pill(pct(t.got, t.of), t.got === t.of ? "Secure" : t.got ? "Half" : "Revise")}</span>${t.got < t.of ? `<p class="hint" style="grid-column:1/-1;margin:2px 0 0">${esc(t.c.tip)}</p>` : ""}</div>`).join("")}
+  </section>
+  <section class="card"><h2>Answer review</h2>
+    <div class="row" style="margin-top:0"><button class="ghost" id="fWrong">Show incorrect only (${rec.t - rec.s})</button><button class="ghost" id="fAll">Show all ${rec.t}</button></div>
+    <div id="rev"></div>
+  </section>`;
+  const drawRev = onlyWrong => { document.getElementById("rev").innerHTML = reviewHtml(run, onlyWrong); };
+  drawRev(rec.s < rec.t);
+  document.getElementById("fWrong").onclick = () => drawRev(true);
+  document.getElementById("fAll").onclick = () => drawRev(false);
+  document.getElementById("again").onclick = () => { drop("last"); viewTest(buildPractice(rec.n, rec.c, rec.lo)); };
+  document.getElementById("mock").onclick = () => { drop("last"); viewTest(buildRun(rec.n, rec.c)); };
+  document.getElementById("home").onclick = () => { drop("last"); viewHome(); };
+  document.getElementById("pdf").onclick = () => saveFile("Unit301_Outcome" + rec.lo + "_practice_" + rec.n.replace(/[^\p{L}0-9]+/gu, "_") + "_" + new Date(rec.ts).toISOString().slice(0, 10) + ".pdf", practicePdf(done), document.getElementById("pdfMsg"));
+}
+function reviewHtml(run, onlyWrong) {
+  return run.qs.map((q, i) => {
+    const a = run.ans[i], ok = a === q.k; if (onlyWrong && ok) return "";
+    return `<div class="rev"><div class="tag">Question ${i + 1} &middot; Outcome ${q.lo}, AC ${q.ac} &middot; ${esc(q.topic)}</div>
+      <p class="st">${esc(q.stem)}</p>
+      <p><span class="${ok ? "ok" : "no"}">${ok ? "Correct" : a < 0 ? "Not answered" : "Incorrect"}</span>${a >= 0 && !ok ? `. Your answer: ${LETTERS[a]}. ${esc(q.opts[a])}` : ""}</p>
+      <p>Correct answer: <b>${LETTERS[q.k]}. ${esc(q.opts[q.k])}</b></p>
+      <p class="hint">Why: ${esc(explain(q))}</p></div>`;
+  }).join("") || "<p>No incorrect answers.</p>";
 }
 
 /* ================= LEADERBOARD ================= */
@@ -1382,6 +1520,7 @@ function resultPdf(done) {
    ["Score", rec.s + " out of " + rec.t + " (" + A.p + "%)"], ["Result band", band(A.p)], ["Time taken", fmtTime(rec.d) + " of 60:00" + (done.timedOut ? " (time ran out)" : "")]]
    .forEach(([k, v]) => { const col = k === "Result band" || k === "Score" ? bandOf(A.p).rgb : null; d.need(15); d.txt(winText(k), d.M, d.y - 10, 10, true); const ls = d.wrap(v, 10, !!col, d.W - 2 * d.M - 110); ls.forEach(l => { d.need(14); d.txt(l, d.M + 110, d.y - 10, 10, !!col, col); d.y -= 14; }); });
   d.p(BAND_NOTE, {size:8.5, after:4});
+  { const R = recommendFrom(A.los.map(l => l.p)); d.p(recText(R) + (R.list.length ? " Outcome practice gives every topic in the outcome twice, with feedback after each question." : ""), {size:10, bold:true, after:4, rgb:R.level === "rec" ? BANDS[3].rgb : null}); }
   d.h("Performance by learning outcome", 13);
   A.los.forEach(l => { d.p("Outcome " + l.n + ": " + l.t + "   " + l.got + "/" + l.q + " (" + l.p + "%, " + band(l.p) + ")", {size:10, after:2}); d.bar(l.p / 100, bandOf(l.p).rgb); });
   d.h("Where to improve", 13);
@@ -1392,16 +1531,35 @@ function resultPdf(done) {
   }
   d.h("Exam technique", 13);
   EXAM_TIPS.forEach(t => d.p(t, {ind:12, bullet:true, after:3}));
+  reviewPdf(d, run);
+  if (rec.c) { d.h("Result code for your tutor", 13); d.p("Your tutor can paste this into the class leaderboard.", {size:9.5}); d.p(encodeResult(rec), {size:8.5}); }
+  return d.out(FOOT);
+}
+function reviewPdf(d, run) {
   d.h("Answer review", 13);
   run.qs.forEach((q, i) => {
     const a = run.ans[i], ok = a === q.k; d.need(70);
-    d.p("Question " + (i + 1) + "  |  Outcome " + q.lo + ", AC " + q.ac + "  |  " + (ok ? "Correct" : a < 0 ? "Not answered" : "Incorrect"), {size:9, bold:true, after:1});
+    d.p("Question " + (i + 1) + "  |  Outcome " + q.lo + ", AC " + q.ac + "  |  " + (ok ? "Correct" : a < 0 ? "Not answered" : "Incorrect"), {size:9, bold:true, after:1, rgb:ok ? BANDS[0].rgb : BANDS[3].rgb});
     d.p(q.stem, {size:10, after:2});
     if (!ok && a >= 0) d.p("Your answer: " + LETTERS[a] + ". " + q.opts[a], {size:9.5, ind:12, after:1});
     d.p("Correct answer: " + LETTERS[q.k] + ". " + q.opts[q.k], {size:9.5, ind:12, bold:!ok, after:1});
     d.p("Why: " + explain(q), {size:9, ind:12, after:8});
   });
-  if (rec.c) { d.h("Result code for your tutor", 13); d.p("Your tutor can paste this into the class leaderboard.", {size:9.5}); d.p(encodeResult(rec), {size:8.5}); }
+}
+function practicePdf(done) {
+  const {run, rec} = done, A = practiceAnalysis(done), d = new Pdf(), L = LOS[rec.lo - 1], col = bandOf(A.p).rgb;
+  d.p("Unit 301 Engineering health and safety", {size:18, bold:true, after:2});
+  d.p("Outcome " + rec.lo + " practice report: " + L.t, {size:11, after:10});
+  d.rule();
+  [["Name", rec.n, null], ["Date", fmtDate(rec.ts), null], ["Score", rec.s + " out of " + rec.t + " (" + A.p + "%)", col], ["Result band", band(A.p), col],
+   ["Topics fully correct", A.topics.filter(t => t.got === t.of).length + " of " + A.topics.length, null], ["Time taken", fmtTime(rec.d), null]]
+   .forEach(([k, v, c]) => { d.need(15); d.txt(winText(k), d.M, d.y - 10, 10, true); d.txt(winText(v), d.M + 120, d.y - 10, 10, !!c, c); d.y -= 14; });
+  d.p(BAND_NOTE, {size:8.5, after:4});
+  d.p(A.next, {size:10, bold:true, after:4});
+  if (A.hist.length) { d.h("Progress on this outcome", 13); [rec].concat(A.hist).forEach((h, i) => d.p((i ? "" : "This attempt: ") + fmtDate(h.ts) + "   " + h.s + "/" + h.t + " (" + pct(h.s, h.t) + "%, " + band(pct(h.s, h.t)) + ")", {size:10, after:2, rgb:bandOf(pct(h.s, h.t)).rgb})); }
+  d.h("Topic by topic", 13);
+  A.topics.forEach(t => { d.p(t.c.topic + " (AC " + t.c.ac + "): " + t.got + "/" + t.of, {size:10, bold:true, after:1, rgb:bandOf(pct(t.got, t.of)).rgb}); if (t.got < t.of) d.p(t.c.tip, {size:9.5, ind:12, after:4}); else d.y -= 3; });
+  reviewPdf(d, run);
   return d.out(FOOT);
 }
 function boardPdf(code, cls, ranked, mode, avg, loAvg) {
@@ -1424,7 +1582,7 @@ function boardPdf(code, cls, ranked, mode, avg, loAvg) {
 /* ---------- start ---------- */
 (function init() {
   const last = load("last", null), run = load("run", null);
-  if (run) viewHome(); else if (last && last.rec) viewResults(last); else viewHome();
+  if (run) viewHome(); else if (last && last.rec) (last.practice ? viewPractice(last) : viewResults(last)); else viewHome();
 })();
 
 }
