@@ -1,7 +1,7 @@
 import asyncio, re
 from playwright.async_api import async_playwright
 import pathlib
-URL=(pathlib.Path(__file__).resolve().parent.parent/'index.html').as_uri()
+URL=(pathlib.Path(__file__).resolve().parent.parent/'public'/'index.html').as_uri()
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch()

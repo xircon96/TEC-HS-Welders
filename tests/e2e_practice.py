@@ -1,7 +1,7 @@
 import asyncio, json
 from playwright.async_api import async_playwright
 import pathlib
-URL=(pathlib.Path(__file__).resolve().parent.parent/'index.html').as_uri()
+URL=(pathlib.Path(__file__).resolve().parent.parent/'public'/'index.html').as_uri()
 async def answer_run(pg, rule):
     run=json.loads(await pg.evaluate('localStorage.getItem("u301.run")'))
     for i,q in enumerate(run['qs']):

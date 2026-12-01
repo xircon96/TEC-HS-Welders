@@ -2,7 +2,7 @@
 
 A plain, single-page practice test for Level 3 Fabrication and Welding learners studying **Unit 301 Engineering health and safety**.
 
-**Open `index.html` in any browser.** It runs offline, needs no installation and sends nothing to any server.
+**Open `public/index.html` in any browser.** It runs offline, needs no installation and sends nothing to any server.
 
 ## What it does
 
@@ -17,9 +17,15 @@ A plain, single-page practice test for Level 3 Fabrication and Welding learners 
 
 The bands are practice bands set for this course, not awarding body grades.
 
-## Hosting
+## Hosting on Cloudflare
 
-Any static host works. With GitHub Pages: *Settings > Pages > Deploy from a branch > `main` / root*. Learners then use the Pages link. Each learner's results stay on their own device.
+The repo is a Cloudflare Worker that serves the static page in `public/` (see `wrangler.jsonc`). It is deployed by Cloudflare Workers Builds straight from GitHub, so nobody needs to run Wrangler:
+
+1. Cloudflare dashboard: *Workers & Pages > Create > Import a repository*, choose this repo, branch `main`.
+2. Project name `tec-hs-welders`. Leave the build command empty. Deploy command: `npx wrangler deploy`.
+3. *Save and deploy*. Every later push to `main` redeploys automatically.
+
+The page is also a single self-contained file, so any static host (or a shared drive) works. Each learner's results stay in their own browser.
 
 ## Editing questions
 
@@ -32,10 +38,10 @@ Questions live in `src/bank.js`. Each topic has `lo`, `ac`, `topic`, `tip` and a
  e:"Short explanation shown in the review"}
 ```
 
-Keep one topic per question slot per outcome (13, 7, 9, 11) so the weighting stays correct. After editing:
+Keep one topic per question slot per outcome (13, 7, 9, 11) so the weighting stays correct. After editing, rebuild and commit `public/index.html` (Cloudflare serves the committed file):
 
 ```bash
-python3 build.py              # rebuilds index.html from src/
+python3 build.py              # rebuilds public/index.html from src/
 node tests/engine.test.js     # weighting, uniqueness, codes, PDF output
 python3 tests/e2e.py          # full mock run in a browser (needs: pip install playwright && playwright install chromium)
 python3 tests/e2e_practice.py # recommendation and outcome practice run

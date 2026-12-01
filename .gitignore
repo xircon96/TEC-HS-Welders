@@ -1,4 +1,5 @@
 tests/out_*
 *.png
 __pycache__/
-dist/
+node_modules/
+.wrangler/
