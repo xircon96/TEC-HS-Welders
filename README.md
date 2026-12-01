@@ -1,0 +1,47 @@
+# TEC - H&S - Welders
+
+A plain, single-page practice test for Level 3 Fabrication and Welding learners studying **Unit 301 Engineering health and safety**.
+
+**Open `index.html` in any browser.** It runs offline, needs no installation and sends nothing to any server.
+
+## What it does
+
+- **Mock test:** 40 multiple-choice questions in 60 minutes, weighted across the four learning outcomes (13, 7, 9 and 11 questions), matching the published unit test specification.
+- **Same topics, different questions:** every test covers the same 40 topics, one per question slot, between them covering all 33 assessment criteria. Each topic has 3 to 9 question versions, each with two wordings (166 versions, 332 wordings). Answer options and question order are shuffled. A learner resitting on the same computer gets a different version of every topic.
+- **Results:** score, a colour band (Distinction 80%+ green, Merit 70 to 79% blue, Pass 60 to 69% amber, Fail below 60% red), a breakdown by outcome, revision tips for every topic where marks were dropped, exam technique tips and a full answer review with explanations.
+- **PDF export:** learner results and class leaderboards, generated in the browser with no library.
+- **Class codes and leaderboard:** tutors create a code (for example `U301-K7QX4M`, with a check letter that rejects typos). Learners enter it with their name. Results on a shared computer go onto its leaderboard automatically. From other computers, learners copy a short result code and the tutor pastes it into the leaderboard.
+- **Privacy:** everything is held in the browser's local storage on that computer. A "Clear all data" button removes it.
+
+The bands are practice bands set for this course, not awarding body grades.
+
+## Hosting
+
+Any static host works. With GitHub Pages: *Settings > Pages > Deploy from a branch > `main` / root*. Learners then use the Pages link. Each learner's results stay on their own device.
+
+## Editing questions
+
+Questions live in `src/bank.js`. Each topic has `lo`, `ac`, `topic`, `tip` and a list of versions:
+
+```js
+{s:["Stem wording 1", "Stem wording 2"],   // paraphrased stems, one is picked
+ a:["Correct answer"],                       // one or more correct wordings, one is picked
+ d:["Wrong 1", "Wrong 2", "Wrong 3", "Wrong 4"], // distractor pool, three are picked
+ e:"Short explanation shown in the review"}
+```
+
+Keep one topic per question slot per outcome (13, 7, 9, 11) so the weighting stays correct. After editing:
+
+```bash
+python3 build.py              # rebuilds index.html from src/
+node tests/engine.test.js     # weighting, uniqueness, codes, PDF output
+python3 tests/e2e.py          # full browser run (needs: pip install playwright && playwright install chromium)
+```
+
+## Content sources
+
+Regulatory figures were checked against HSE guidance and legislation.gov.uk (noise action values, RIDDOR timescales, improvement notice period, LOLER examination intervals, HSE safety alert STSU1-2019 on welding fume), BCGA guidance on cylinder colours and UK fire extinguisher colour coding. Check them against current guidance before each new cohort.
+
+## Disclaimer
+
+Independent practice resource. It is not produced, endorsed or checked by any awarding body.

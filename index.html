@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 301 Practice Test</title>
+<style>
+/* VOICE: calm, exam-room plain. IDEA: a clean printed answer sheet.
+   PICTURE: the question itself. COLOUR and TYPE: white paper, black ink, grey rules; system sans.
+   LAYOUT: one centred column, navigator grid beneath. */
+:root{color-scheme:light;--bg:#fff;--ink:#111;--mut:#5c5c5c;--line:#d6d6d6;--soft:#f4f4f4;--good:#1d6b35;--bad:#a3261d}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:880px;margin:0 auto;padding:0 max(4vw,16px)}
+header.top{border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;padding-top:14px;padding-bottom:14px}
+header.top strong{font-size:17px}
+header.top span{color:var(--mut);font-size:14px}
+main.wrap{padding-top:28px;padding-bottom:40px}
+h1{font-size:30px;line-height:1.15;margin:0 0 10px;text-wrap:balance}
+h2{font-size:20px;line-height:1.25;margin:0 0 10px}
+h3{font-size:16px;margin:18px 0 6px}
+p{margin:0 0 12px}
+.lead{color:var(--mut);max-width:62ch}
+.card{border:1px solid var(--line);border-radius:6px;padding:22px;margin-bottom:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.grid2 .card{margin:0}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input[type=text],textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid #9a9a9a;border-radius:4px;background:#fff;color:var(--ink)}
+textarea{min-height:110px;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid #111;outline-offset:2px}
+.hint{font-size:13px;color:var(--mut);margin-top:4px}
+button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:9px 18px;border-radius:4px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:var(--ink)}
+button.link{background:none;border:0;color:var(--ink);text-decoration:underline;padding:6px 0;min-height:auto}
+button:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.msg{min-height:1.4em;font-size:14px;margin-top:10px}
+.msg.err{color:var(--bad)}.msg.ok{color:var(--good)}
+.code{font:700 26px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.04em;padding:10px 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0 4px}
+.facts div{border-top:2px solid var(--ink);padding-top:6px}
+.facts b{display:block;font-size:22px}
+.facts span{font-size:13px;color:var(--mut)}
+/* test */
+.bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;padding:10px 0;margin-bottom:22px;font-size:14px}
+.timer{font:700 18px ui-monospace,Consolas,monospace;white-space:nowrap}
+.timer.low{color:var(--bad)}
+.qnum{font-size:14px;color:var(--mut);margin-bottom:6px}
+.stem{font-size:20px;line-height:1.4;font-weight:600;margin:0 0 18px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;background:#fff;color:var(--ink);border:1px solid #9a9a9a;font-weight:400;font-size:16px;padding:12px 14px;line-height:1.45}
+.opt .l{flex:none;width:28px;height:28px;border:1px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px}
+.opt[aria-checked=true]{border:2px solid var(--ink);background:var(--soft);padding:11px 13px}
+.opt[aria-checked=true] .l{background:var(--ink);color:#fff}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin:22px 0}
+.ctrl .sp{flex:1}
+.nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;margin:10px 0}
+.nav button{min-height:40px;padding:0;background:#fff;color:var(--ink);border:1px solid #9a9a9a;font-weight:500;position:relative}
+.nav button.ans{background:#333;color:#fff;border-color:#333}
+.nav button.cur{outline:3px solid var(--ink);outline-offset:1px}
+.nav button.flg::after{content:"";position:absolute;top:0;right:0;border-style:solid;border-width:0 11px 11px 0;border-color:transparent var(--bad) transparent transparent}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut)}
+.legend i{display:inline-block;width:14px;height:14px;border:1px solid #9a9a9a;vertical-align:-2px;margin-right:5px}
+.legend i.a{background:#333}.legend i.f{background:linear-gradient(225deg,var(--bad) 35%,#fff 36%)}
+.keys{font-size:13px;color:var(--mut)}
+/* results */
+.big{font-size:52px;font-weight:700;line-height:1}
+.lorow{display:grid;grid-template-columns:minmax(0,1fr) 64px 56px;gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.meter{grid-column:1/-1;height:8px;background:#e8e8e8;border-radius:4px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ink)}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+ul.tips{padding-left:20px;margin:6px 0 0}ul.tips li{margin-bottom:8px}
+.rev{border-top:1px solid var(--line);padding:14px 0}
+.rev .tag{font-size:13px;color:var(--mut)}
+.rev .st{font-weight:600;margin:4px 0 6px}
+.rev .ok{color:var(--good);font-weight:700}.rev .no{color:var(--bad);font-weight:700}
+.rev p{margin:2px 0;font-size:15px}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;line-height:1.5;white-space:nowrap}
+.facts .pill{font-size:16px;padding:4px 14px}
+.badge{display:inline-block;border:1px solid var(--ink);border-radius:3px;padding:1px 8px;font-size:13px;font-weight:600}
+/* board */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.foot{border-top:1px solid var(--line);padding-top:14px;padding-bottom:30px;font-size:13px;color:var(--mut)}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal.on{display:flex}
+.modal .box{background:#fff;border-radius:6px;max-width:460px;width:100%;padding:22px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+@media(max-width:600px){h1{font-size:25px}.stem{font-size:18px}.card{padding:16px}.big{font-size:42px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut);font-size:13px}}
+@media print{header.top,.bar,.ctrl,.row,.foot{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><strong>Unit 301 Engineering health and safety</strong><span>Practice test for City &amp; Guilds 2850-32 Fabrication and Welding</span></div></header>
+<main id="app" class="wrap"><p>Loading the practice test...</p></main>
+<footer class="wrap foot">Independent practice resource written against the published City &amp; Guilds unit 301 specification (learning outcomes, assessment criteria and test weighting). It is not produced or endorsed by City &amp; Guilds. Names, answers and results are kept only in this browser on this computer and are never sent anywhere.</footer>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="box"><h2 id="mTitle"></h2><div id="mBody"></div><div class="row" id="mBtns"></div></div></div>
+<script>
+{
+/* Unit 301 Engineering health and safety: question bank.
+   40 concepts, one per question slot, mapped to the C&G 2850 unit 301 assessment criteria.
+   Weighting per test specification: LO1 13, LO2 7, LO3 9, LO4 11.
+   Each concept has several question versions (v). Each version has paraphrased stems (s),
+   one or more correct wordings (a) and a distractor pool (d) from which 3 are drawn. */
+const LOS = [
+  {n:1, q:13, t:"Statutory health and safety regulations and organisational requirements"},
+  {n:2, q:7,  t:"Statutory environmental regulations and organisational requirements"},
+  {n:3, q:9,  t:"Accident and emergency procedures"},
+  {n:4, q:11, t:"Safe working practices and procedures"}
+];
+
+const BANK = [
+/* ---------------- Outcome 1 (13) ---------------- */
+{id:"hswa", lo:1, ac:"1.1", topic:"Health and Safety at Work etc. Act 1974",
+ tip:"Learn the key HASAWA sections: s2 employer duties, s7 employee duties, s8 no interfering with safety provisions, s9 no charging for required safety items.",
+ v:[
+  {s:["Which Act places general duties on employers, employees and the self-employed for health and safety at work in Great Britain?",
+      "The main piece of legislation setting out general health and safety duties for everyone at work in Great Britain is the:"],
+   a:["Health and Safety at Work etc. Act 1974"],
+   d:["Factories Act 1961","Environmental Protection Act 1990","Regulatory Reform (Fire Safety) Order 2005","Control of Major Accident Hazards Regulations 2015"],
+   e:"HASAWA 1974 is the enabling Act. Regulations such as COSHH, PUWER and LOLER are made under it."},
+  {s:["Under the Health and Safety at Work etc. Act 1974, which of these is a duty of an employee?",
+      "Which of the following is a legal duty placed on employees by the Health and Safety at Work etc. Act 1974?"],
+   a:["Take reasonable care of themselves and others affected by what they do or fail to do","Co-operate with the employer on health and safety matters"],
+   d:["Write the company health and safety policy","Carry out thorough examinations of lifting equipment","Pay for their own personal protective equipment","Decide whether a prohibition notice should be served"],
+   e:"Section 7 requires employees to take reasonable care of themselves and others, and to co-operate with their employer."},
+  {s:["An employer asks apprentices to pay for the safety boots and welding gauntlets required by the risk assessment. Under the Health and Safety at Work etc. Act 1974 this is:",
+      "An employer deducting the cost of legally required PPE from employees' wages is:"],
+   a:["Not allowed, because section 9 prohibits charging for anything required by health and safety law"],
+   d:["Allowed if the cost is taken in small instalments","Allowed for apprentices but not for qualified staff","Allowed if the PPE becomes the employee's property","Only allowed when the employer has fewer than five employees"],
+   e:"Section 9 says no charge may be levied on an employee for anything done or provided to meet a specific statutory requirement."},
+  {s:["Removing a machine guard 'to make the job quicker' breaks which section of the Health and Safety at Work etc. Act 1974?",
+      "Which section of the Health and Safety at Work etc. Act 1974 says nobody shall intentionally or recklessly interfere with or misuse anything provided for health and safety?"],
+   a:["Section 8: not to interfere with or misuse safety provisions"],
+   d:["Section 2: general duties of employers to employees","Section 3: duties to people who are not employees","Section 6: duties of designers and manufacturers","Section 21: improvement notices"],
+   e:"Section 8 applies to everyone, so tampering with guards, extinguishers or signs is an offence."}
+ ]},
+{id:"regs", lo:1, ac:"1.1", topic:"Regulations applicable to engineering",
+ tip:"Match each regulation to its hazard: COSHH for substances and fume, PUWER for machines and tools, Electricity at Work for electrical systems, LOLER for lifting, COMAH for major hazard sites.",
+ v:[
+  {s:["Which regulations require an employer to assess and control exposure to welding fume, solvents and cutting fluids?",
+      "Exposure to hazardous substances such as welding fume and degreasing solvents is controlled mainly under:"],
+   a:["Control of Substances Hazardous to Health Regulations 2002 (COSHH)"],
+   d:["Provision and Use of Work Equipment Regulations 1998 (PUWER)","Lifting Operations and Lifting Equipment Regulations 1998 (LOLER)","Electricity at Work Regulations 1989","Manual Handling Operations Regulations 1992"],
+   e:"COSHH covers substances hazardous to health, including welding fume."},
+  {s:["Which regulations require work equipment such as a pillar drill or guillotine to be suitable, maintained and guarded?",
+      "The regulations dealing with safe selection, maintenance, guarding and use of machines and hand tools are:"],
+   a:["Provision and Use of Work Equipment Regulations 1998 (PUWER)"],
+   d:["Control of Substances Hazardous to Health Regulations 2002 (COSHH)","Lifting Operations and Lifting Equipment Regulations 1998 (LOLER)","Reporting of Injuries, Diseases and Dangerous Occurrences Regulations 2013 (RIDDOR)","Control of Major Accident Hazards Regulations 2015 (COMAH)"],
+   e:"PUWER covers the suitability, maintenance, inspection, guarding and safe use of all work equipment."},
+  {s:["Which regulations apply to the safety of electrical systems at work, including welding power sources and extension leads?",
+      "Duties to prevent danger from electrical systems at work come from the:"],
+   a:["Electricity at Work Regulations 1989"],
+   d:["Control of Substances Hazardous to Health Regulations 2002","Lifting Operations and Lifting Equipment Regulations 1998","Control of Noise at Work Regulations 2005","Control of Major Accident Hazards Regulations 2015"],
+   e:"The Electricity at Work Regulations 1989 require electrical systems to be constructed, maintained and worked on so as to prevent danger."},
+  {s:["The Control of Major Accident Hazards (COMAH) Regulations mainly apply to:",
+      "COMAH regulations are aimed at:"],
+   a:["Sites holding dangerous substances above threshold quantities that could cause a major accident"],
+   d:["All workshops with more than five employees","Construction sites using cranes","Any premises where welding takes place","Offices and shops inspected by local authorities"],
+   e:"COMAH applies to establishments where set quantities of dangerous substances are present, to prevent and limit major accidents."}
+ ]},
+{id:"noise", lo:1, ac:"1.1", topic:"Control of Noise at Work Regulations 2005",
+ tip:"Noise values: 80 dB(A) lower action value, 85 dB(A) upper action value, 87 dB(A) limit value. Only the limit value allows for hearing protection.",
+ v:[
+  {s:["Under the Control of Noise at Work Regulations 2005, the lower exposure action value for daily personal noise exposure is:",
+      "At what daily noise exposure must an employer first assess the risk and make hearing protection available on request?"],
+   a:["80 dB(A)"], d:["70 dB(A)","85 dB(A)","87 dB(A)","90 dB(A)"],
+   e:"Lower action value 80 dB(A) (peak 135 dB(C)). Upper action value 85 dB(A) (peak 137 dB(C)). Limit value 87 dB(A)."},
+  {s:["At the upper exposure action value hearing protection becomes compulsory and hearing protection zones must be marked. This value is:",
+      "The upper exposure action value for daily personal noise exposure is:"],
+   a:["85 dB(A)"], d:["75 dB(A)","80 dB(A)","87 dB(A)","95 dB(A)"],
+   e:"At 85 dB(A) the employer must reduce exposure by technical and organisational means, provide hearing protection and mark hearing protection zones."},
+  {s:["The exposure limit value of 87 dB(A) in the Noise Regulations is different from the action values because:",
+      "Which statement about the 87 dB(A) exposure limit value is correct?"],
+   a:["It takes account of the protection given by hearing protectors and must not be exceeded"],
+   d:["It applies only to peak noise from impacts such as hammering","It is measured without any hearing protection being worn","It only applies to people under 18","It is the level at which noise must be recorded in the accident book"],
+   e:"Hearing protection is taken into account only when comparing exposure with the limit value, never with the action values."}
+ ]},
+{id:"employer", lo:1, ac:"1.2", topic:"Employers' responsibilities",
+ tip:"Employers must provide safe plant, systems, place of work and environment, plus information, instruction, training and supervision. A written policy is needed with five or more employees.",
+ v:[
+  {s:["Which of the following is an employer's duty under section 2 of the Health and Safety at Work etc. Act 1974?",
+      "So far as is reasonably practicable, an employer must provide:"],
+   a:["Information, instruction, training and supervision","Safe plant and safe systems of work"],
+   d:["Free transport to and from work","Personal tools for use at home","A guarantee that no accident will ever happen","Overtime pay for attending safety training"],
+   e:"Section 2 lists safe plant and systems, safe handling and storage, information, instruction, training and supervision, a safe place of work and a safe working environment."},
+  {s:["An employer must have a written health and safety policy when they employ:",
+      "A written health and safety policy statement is a legal requirement when a business has:"],
+   a:["Five or more employees"], d:["Ten or more employees","Twenty or more employees","Fifty or more employees","Any number of employees, including just one"],
+   e:"Employers with five or more employees must write down their health and safety policy."},
+  {s:["Providing a safe place of work, a safe working environment and safe ways of handling, storing and transporting materials is the duty of the:",
+      "Under health and safety law, safe means of handling, storing and transporting materials must be provided by the:"],
+   a:["Employer"], d:["Employee","HSE inspector","Health and safety representative","Fire and rescue service"],
+   e:"These are employer duties under section 2 of HASAWA."}
+ ]},
+{id:"operators", lo:1, ac:"1.3", topic:"Operator and bystander requirements",
+ tip:"Protect bystanders as well as operators: screens for arc work, barriers and signs for secure areas, and PPE that suits both the task and the wearer.",
+ v:[
+  {s:["A welder is carrying out MMA welding in an open workshop where others are working nearby. The best way to protect bystanders from arc radiation is to:",
+      "To stop arc flash affecting people walking past a welding bay you should:"],
+   a:["Use welding screens or curtains around the work area"],
+   d:["Ask bystanders to look away when the arc is struck","Turn off the workshop lights","Use a lower welding current","Weld only during break times when fewer people are about"],
+   e:"Screens or curtains stop UV and glare reaching people nearby who are not wearing welding filters."},
+  {s:["Which statement about operators' PPE is correct?",
+      "Which is a correct requirement for PPE worn by machine operators?"],
+   a:["PPE must be suitable for the task, fit the wearer and be kept in good condition"],
+   d:["PPE removes the need for any other control measure","PPE only needs to be worn when a supervisor is present","Any PPE is acceptable as long as the employer paid for it","PPE can be shared without cleaning because it is only used briefly"],
+   e:"PPE only works if it is right for the hazard, fits the person and is maintained. It is the last line of defence."},
+  {s:["Why should a work area be secured with barriers and signs during grinding, cutting or lifting operations?",
+      "The main reason for creating a secure area around hazardous work is to:"],
+   a:["Keep untrained people and bystanders out of the danger zone"],
+   d:["Stop the operator taking breaks","Reduce the noise produced by the work","Allow PPE to be removed inside the area","Show that the job has passed inspection"],
+   e:"Secure areas protect people who are not involved in the task from sparks, ejected material and suspended loads."}
+ ]},
+{id:"riddor", lo:1, ac:"1.4", topic:"RIDDOR: what is reportable",
+ tip:"RIDDOR covers deaths, specified injuries, over-seven-day injuries, listed occupational diseases and dangerous occurrences.",
+ v:[
+  {s:["RIDDOR stands for:", "What does the abbreviation RIDDOR mean?"],
+   a:["Reporting of Injuries, Diseases and Dangerous Occurrences Regulations"],
+   d:["Recording of Incidents, Damage and Dangerous Operations Regulations","Reporting of Industrial Defects and Damaged Operating Resources","Regulations for Injury, Disease and Danger On Roads","Review of Incidents, Disabilities and Daily Occupational Risks"],
+   e:"RIDDOR 2013 requires certain work-related accidents, diseases and dangerous occurrences to be reported to the enforcing authority."},
+  {s:["Which of these must be reported under RIDDOR?", "Which incident is reportable to the enforcing authority under RIDDOR?"],
+   a:["A fitter breaks an arm in a fall from a ladder at work","A welder is off work for ten consecutive days after a work injury","A doctor diagnoses occupational dermatitis linked to cutting fluids"],
+   d:["A minor cut treated with a plaster from the first aid box","A visitor faints in reception from an illness unrelated to work","A worker is off work for two days after spraining a wrist at work","A dropped spanner lands near a colleague without hitting anyone"],
+   e:"Fractures (other than fingers, thumbs and toes), over-seven-day injuries and listed occupational diseases such as dermatitis are reportable."},
+  {s:["Under RIDDOR, which of these is a 'specified injury'?", "Which injury is classed as a specified injury under RIDDOR 2013?"],
+   a:["Amputation of a finger","Loss of consciousness caused by a head injury","A fractured arm"],
+   d:["A fractured toe","A bruise to the forearm","A small burn to the back of the hand","A splinter removed by a first aider"],
+   e:"Specified injuries include fractures other than to fingers, thumbs and toes, amputations, and loss of consciousness from head injury or asphyxia."}
+ ]},
+{id:"riddortime", lo:1, ac:"1.4", topic:"RIDDOR: timescales and records",
+ tip:"Over-seven-day injuries must be reported within 15 days. Over-three-day injuries are recorded only. Keep records for at least 3 years. Do not count the day of the accident.",
+ v:[
+  {s:["An injury at work keeps a worker off normal duties for more than seven consecutive days. The report must be made within:",
+      "How long does the responsible person have to report an over-seven-day injury under RIDDOR?"],
+   a:["15 days of the accident"], d:["24 hours of the accident","3 days of the accident","10 days of the accident","30 days of the accident"],
+   e:"HSE: over-seven-day injuries must be reported within 15 days of the accident."},
+  {s:["An injury keeps a worker off work for more than three consecutive days but not more than seven. Under RIDDOR the employer must:",
+      "What is required for an over-three-day injury that does not go beyond seven days?"],
+   a:["Record it, but it does not need to be reported"],
+   d:["Report it to HSE within 15 days","Report it to HSE immediately by phone","Do nothing, because it is too minor to record","Report it to the fire and rescue service"],
+   e:"Over-three-day incapacitation must be recorded (for example in the accident book) but is not reportable."},
+  {s:["When counting the 'over seven days' for a RIDDOR report, the period:",
+      "Which statement about counting the over-seven-day period is correct?"],
+   a:["Does not include the day of the accident, but does include weekends and rest days"],
+   d:["Includes the day of the accident and excludes weekends","Counts working days only","Starts from the day the report is written","Only counts days spent in hospital"],
+   e:"HSE guidance: the 7-day period excludes the day of the accident but includes weekends and rest days."},
+  {s:["Records of RIDDOR-reportable incidents must be kept for at least:",
+      "For how long must an employer keep records of reportable incidents under RIDDOR?"],
+   a:["3 years"], d:["6 months","1 year","10 years","40 years"],
+   e:"Records of reportable injuries, diseases and dangerous occurrences must be kept for at least three years."}
+ ]},
+{id:"accrep", lo:1, ac:"1.5", topic:"Reporting accidents",
+ tip:"An accident report covers what happened, who was involved, witnesses, injury or loss, conclusions, recommendations, supporting evidence, the date and a signature.",
+ v:[
+  {s:["Which of these should be included in an accident report?", "A good accident investigation report should contain:"],
+   a:["Witness details and a summary of the events leading up to the accident","Recommendations to prevent the accident happening again"],
+   d:["The injured person's opinion of their supervisor","A guess at who should be disciplined","The casualty's bank details","Only the date, because the rest is confidential"],
+   e:"Reports should cover a summary, victims, events leading up to it, witnesses, injury or loss, conclusions, recommendations, evidence, date and signature."},
+  {s:["Which item is NOT normally part of an accident report?", "Which of the following would you NOT expect to find in an accident report?"],
+   a:["The injured person's salary"],
+   d:["Witness details","Date and signature of the responsible person","Photographs, video or sketches of the scene","The nature of the injury or loss"],
+   e:"Pay details have nothing to do with finding the cause or preventing a repeat."},
+  {s:["Why should an accident be reported and recorded even when the injury is minor?", "The main purpose of reporting and recording all accidents is:"],
+   a:["To investigate the causes and prevent repeat accidents"],
+   d:["To discipline the injured person","Because every minor injury must be reported to HSE","To increase the company's insurance premium","To close the work area permanently"],
+   e:"Minor accidents and near misses often share causes with serious ones. Recording them lets trends be spotted and fixed."}
+ ]},
+{id:"fourc", lo:1, ac:"1.6", topic:"Managing health and safety: the four Cs",
+ tip:"The four Cs: Competence (skills and training), Control (responsibility and supervision), Co-operation (involving workers) and Communication (sharing information).",
+ v:[
+  {s:["The 'four Cs' used to manage health and safety are:", "Which list correctly gives the four Cs of health and safety management?"],
+   a:["Competence, Control, Co-operation, Communication"],
+   d:["Cost, Control, Compliance, Checking","Competence, Courage, Caution, Care","Consult, Correct, Confirm, Close","Control, Cleanliness, Clothing, Conduct"],
+   e:"Competence, Control, Co-operation and Communication are the four Cs in the unit range."},
+  {s:["Making sure workers have the right skills, knowledge and experience to do a job safely relates to which of the four Cs?",
+      "Training apprentices and checking they are capable before they use a guillotine is an example of:"],
+   a:["Competence"], d:["Control","Co-operation","Communication","Compliance"],
+   e:"Competence is about skills, knowledge, training and experience."},
+  {s:["Holding toolbox talks and passing on risk assessment findings relates to which of the four Cs?",
+      "Displaying safety notices and briefing staff on changes to procedures is an example of:"],
+   a:["Communication"], d:["Competence","Control","Co-operation","Correction"],
+   e:"Communication means sharing health and safety information clearly, verbally, in writing and visually."},
+  {s:["Giving managers clear responsibilities and supervising work so that rules are followed relates to which of the four Cs?",
+      "Allocating responsibility for safety and checking that procedures are carried out is an example of:"],
+   a:["Control"], d:["Competence","Co-operation","Communication","Consultation"],
+   e:"Control is about leadership, clear responsibilities and supervision."},
+  {s:["Involving workers and safety representatives in planning safe working methods relates to which of the four Cs?",
+      "Consulting employees about a new welding extraction system is an example of:"],
+   a:["Co-operation"], d:["Competence","Control","Communication","Compliance"],
+   e:"Co-operation is about involving and consulting the workforce."}
+ ]},
+{id:"personnel", lo:1, ac:"1.7", topic:"Health and safety personnel and enforcement",
+ tip:"HSE inspectors and Environmental Health Officers enforce the law. Safety representatives and advisors advise and consult. Improvement notice: at least 21 days. Prohibition notice: stops the activity and can be immediate.",
+ v:[
+  {s:["Who can serve an improvement or prohibition notice on an engineering company?", "Enforcement notices under the Health and Safety at Work etc. Act 1974 are served by:"],
+   a:["An HSE inspector"], d:["A health and safety representative","The company's first aider","A fire marshal","The workshop supervisor"],
+   e:"Inspectors from HSE (or local authority inspectors for their premises) have the power to serve notices."},
+  {s:["A prohibition notice differs from an improvement notice because it:", "Which statement best describes a prohibition notice?"],
+   a:["Stops an activity that risks serious personal injury and can take immediate effect"],
+   d:["Always gives at least 21 days to put things right","Is advice only and has no legal force","Is automatically suspended if the employer appeals","Can only be served after an accident has happened"],
+   e:"A prohibition notice stops the activity. It is not suspended by an appeal. An improvement notice gives at least 21 days and is suspended by an appeal."},
+  {s:["An improvement notice must give the employer at least how long to comply?", "The minimum period for compliance with an improvement notice is:"],
+   a:["21 days"], d:["24 hours","7 days","14 days","6 months"],
+   e:"The compliance period must not be less than 21 days, the time allowed to appeal."},
+  {s:["Health and safety in offices, shops and many warehouses is usually enforced by:", "Which officers normally enforce health and safety law in shops, offices and leisure premises?"],
+   a:["Environmental Health Officers from the local authority"], d:["HSE inspectors in every case","Health and safety representatives","The police","Fire marshals"],
+   e:"Local authority EHOs enforce in premises such as offices, shops and leisure. HSE enforces in factories and engineering workshops."},
+  {s:["An employee appointed by a recognised trade union to represent workers on health and safety matters is a:", "Which person represents employees and can raise health and safety concerns with the employer on their behalf?"],
+   a:["Health and safety representative"], d:["HSE inspector","Environmental Health Officer","Fire marshal","Appointed person for first aid"],
+   e:"Safety representatives are employees who represent their colleagues, inspect the workplace and are consulted by the employer."}
+ ]},
+{id:"sources", lo:1, ac:"1.8", topic:"Sources of health and safety information",
+ tip:"Use reliable sources: HSE guidance and ACOPs, safety data sheets, manufacturers' instructions, British Standards, your supervisor and safety advisor.",
+ v:[
+  {s:["Which is the most reliable source of official health and safety guidance in Great Britain?", "Where would you find free official guidance and Approved Codes of Practice on health and safety at work?"],
+   a:["The Health and Safety Executive (HSE) website"], d:["A video on social media","A colleague's personal opinion","An online forum post","An advert from a PPE supplier"],
+   e:"HSE publishes free guidance leaflets, ACOPs and the full text links to regulations."},
+  {s:["What is the main source of information on the hazards, safe handling and first aid for a specific chemical such as a degreasing solvent?", "Before using a new cleaning chemical you should first read its:"],
+   a:["Safety data sheet (SDS) from the supplier"], d:["Delivery note","Purchase invoice","Company organisation chart","Machine maintenance log"],
+   e:"Suppliers must provide a safety data sheet giving hazards, handling, storage, PPE and first aid measures."},
+  {s:["An Approved Code of Practice (ACOP) is:", "Which statement about an Approved Code of Practice is correct?"],
+   a:["Practical guidance with special legal status: following it is normally enough to comply with the law it covers"],
+   d:["A law that creates criminal offences on its own","A manufacturer's warranty","An optional leaflet with no legal standing","A record of past accidents"],
+   e:"ACOPs have special legal status. If you do not follow one you must show you complied with the law in some other way."},
+  {s:["Who should you normally ask first if you are unsure about a safety procedure in the workshop?", "If you are not sure how to carry out a task safely, the first person to ask is:"],
+   a:["Your supervisor or the company's health and safety advisor"], d:["A friend outside work","Nobody; work it out yourself","The machine supplier's sales team","A customer visiting the site"],
+   e:"Supervisors and safety advisors know the site's risk assessments and procedures."}
+ ]},
+{id:"riskassess", lo:1, ac:"1.9", topic:"Risk assessment",
+ tip:"Hazard = potential to cause harm. Risk = likelihood and severity of harm. Start by identifying hazards, record findings (five or more employees) and review after changes or accidents.",
+ v:[
+  {s:["What is the difference between a hazard and a risk?", "Which statement correctly defines hazard and risk?"],
+   a:["A hazard is something with the potential to cause harm; risk is the likelihood of harm and how severe it could be"],
+   d:["A hazard is a minor danger; a risk is a major danger","They mean exactly the same thing","A risk is something that can cause harm; a hazard is the chance of it happening","A hazard only applies to chemicals; a risk applies to machines"],
+   e:"A hazard has the potential to harm. Risk combines how likely harm is with how serious it would be."},
+  {s:["The first step in a workplace risk assessment is to:", "When carrying out a risk assessment you should start by:"],
+   a:["Identify the hazards"], d:["Record the findings","Review the assessment","Buy PPE for everyone","Decide on disciplinary action"],
+   e:"You cannot assess or control what you have not identified."},
+  {s:["The significant findings of a risk assessment must be recorded when the employer has:", "Recording the significant findings of a risk assessment is a legal requirement for employers with:"],
+   a:["Five or more employees"], d:["Ten or more employees","Twenty or more employees","Fifty or more employees","More than 250 employees"],
+   e:"The Management of Health and Safety at Work Regulations 1999 require recording where there are five or more employees."},
+  {s:["A risk assessment for a workshop should be reviewed when:", "Which event should trigger a review of a risk assessment?"],
+   a:["New equipment or a new process is introduced, or after an accident"],
+   d:["Only every ten years","Only when HSE visits","Never, once it has been signed","Only when a new manager starts"],
+   e:"Assessments must be kept up to date when anything significant changes or when an incident shows the controls did not work."}
+ ]},
+{id:"safepractice", lo:1, ac:"1.10", topic:"General rules for safe practice",
+ tip:"General safe practice: be alert, keep good hygiene, protect yourself and others, know the emergency procedures and report all hazards straight away.",
+ v:[
+  {s:["Which of these is a general rule for safe practice in an engineering workshop?", "Which behaviour follows the general rules for safe working?"],
+   a:["Report all hazards and know the emergency procedures","Stay alert and protect yourself and others"],
+   d:["Run between work areas to save time","Use compressed air to blow dust off your clothing","Eat at the bench to avoid leaving the job","Leave tools on the floor ready for the next job"],
+   e:"The unit range lists: be alert, maintain hygiene, protect yourself and others, know emergency procedures and report all hazards."},
+  {s:["Why is good personal hygiene important in a fabrication workshop?", "Washing hands before eating in an engineering workshop is important because it:"],
+   a:["Reduces the risk of swallowing or absorbing contaminants such as metal dust and oils"],
+   d:["Keeps the welding arc stable","Only matters in food factories","Means PPE can be left off","Makes a risk assessment unnecessary"],
+   e:"Contaminants on hands can be swallowed or absorbed, so wash before eating, drinking or smoking."},
+  {s:["You notice an oil spill on the walkway near a welding bay. The correct action is to:", "A spillage creates a slip hazard in a gangway. What should you do?"],
+   a:["Make the area safe if you can, for example clean it up or cordon it off, and report it"],
+   d:["Walk around it and carry on working","Cover it with cardboard and say nothing","Leave it for the cleaner at the end of the shift","Mention it at next week's team meeting"],
+   e:"Deal with hazards straight away and report them so the cause can be fixed."}
+ ]},
+
+/* ---------------- Outcome 2 (7) ---------------- */
+{id:"causes", lo:2, ac:"2.1", topic:"Human and environmental causes of accidents",
+ tip:"Human causes come from people: fatigue, carelessness, lack of training or supervision, drugs or alcohol, poor dress. Environmental causes come from the workplace: guards, lighting, ventilation, housekeeping.",
+ v:[
+  {s:["Which of these is a HUMAN cause of accidents?", "Which accident cause relates to the person rather than the working environment?"],
+   a:["Fatigue","Lack of training or experience","Carelessness or horseplay"],
+   d:["Inadequate lighting","Unguarded machinery","Poor ventilation","An overcrowded, untidy workshop"],
+   e:"Human causes include lack of management control, carelessness, improper behaviour and dress, lack of training, fatigue, drugs and alcohol."},
+  {s:["Which of these is an ENVIRONMENTAL cause of accidents?", "Which cause of accidents relates to workplace conditions rather than the person?"],
+   a:["Inadequate lighting","Unguarded or faulty machinery","Poor ventilation"],
+   d:["Fatigue","Drug or alcohol use","Lack of supervision","Wearing loose clothing"],
+   e:"Environmental causes include unguarded or faulty machinery, poor ventilation, untidy or overcrowded areas and poor lighting."},
+  {s:["An apprentice works a double shift, then catches a loose sleeve in a pillar drill whose guard was left open. How are the causes classified?",
+      "A tired operator wearing a loose sleeve is injured on a drill with its guard left open. Which classification is correct?"],
+   a:["Human: fatigue and loose clothing. Environmental: the open guard"],
+   d:["Human: the open guard. Environmental: fatigue","Both causes are environmental","Both causes are human","Neither; it was an unavoidable accident"],
+   e:"Most accidents have several causes. Fatigue and dress are human; the unguarded machine is environmental."}
+ ]},
+{id:"control", lo:2, ac:"2.1", topic:"Methods of controlling hazards",
+ tip:"Work down the list: eliminate, replace with something less dangerous, guard, then personal protection, backed by education and publicity. PPE is the last resort.",
+ v:[
+  {s:["Which control measure should be considered FIRST when dealing with a hazard?", "In the hierarchy of control, the most effective measure is to:"],
+   a:["Eliminate the hazard"], d:["Provide PPE","Put up warning signs","Give health and safety training","Guard the hazard"],
+   e:"Removing the hazard altogether is always the most effective control."},
+  {s:["Why is PPE regarded as the last resort in controlling risk?", "PPE comes last in the hierarchy of control because:"],
+   a:["It only protects the wearer and only works if it fits, is worn correctly and is maintained"],
+   d:["It is always too expensive","It is not covered by any regulations","It removes the hazard completely","Only supervisors are allowed to use it"],
+   e:"PPE leaves the hazard in place and depends on human behaviour, so other controls come first."},
+  {s:["Replacing a solvent-based degreaser with a water-based cleaner is an example of:", "Using a less hazardous substance in place of a more hazardous one is called:"],
+   a:["Substitution (replacing with something less dangerous)"], d:["Elimination","Guarding","Personal protection","Education and publicity"],
+   e:"The hazard still exists in a reduced form, so this is substitution rather than elimination."},
+  {s:["Fitting a fixed guard over the in-running nip of a set of rolls is an example of which control method?", "Enclosing the moving blade of a bandsaw so it cannot be reached is a form of:"],
+   a:["Guarding the hazard"], d:["Elimination","Substitution","Personal protective equipment","Education and publicity"],
+   e:"Guards separate people from the dangerous parts of machinery."}
+ ]},
+{id:"iso14001", lo:2, ac:"2.2", topic:"ISO 14001 Environmental Management Systems",
+ tip:"ISO 14001 is the environmental management system standard. It uses Plan, Do, Check, Act and commits the organisation to legal compliance and continual improvement.",
+ v:[
+  {s:["ISO 14001 is an international standard for:", "What does ISO 14001 set out requirements for?"],
+   a:["Environmental management systems"], d:["Quality management systems","Occupational health and safety management systems","Welding procedure qualification","Fire extinguisher colour coding"],
+   e:"ISO 14001 covers environmental management. ISO 9001 is quality and ISO 45001 is occupational health and safety."},
+  {s:["ISO 14001 is based on which improvement cycle?", "The management approach used in ISO 14001 follows:"],
+   a:["Plan, Do, Check, Act"], d:["Identify, Isolate, Inspect, Issue","Eliminate, Substitute, Guard, Protect","Prepare, Weld, Inspect, Repair","Avoid, Assess, Reduce, Record"],
+   e:"Plan, Do, Check, Act drives continual improvement of environmental performance."},
+  {s:["For an engineering company, which is an example of an 'environmental aspect' it would identify under ISO 14001?", "Which activity would an engineering firm review as an environmental aspect under ISO 14001?"],
+   a:["Emissions of welding fume and disposal of waste metal, oils and solvents"],
+   d:["The number of overtime hours worked","The colour of the company logo","The price of steel","Staff holiday entitlement"],
+   e:"Environmental aspects are activities that can affect the environment, such as emissions, waste and energy use."},
+  {s:["Which statement about ISO 14001 certification is correct?", "For an engineering firm, ISO 14001 is best described as:"],
+   a:["A voluntary standard that commits the organisation to legal compliance and continual improvement"],
+   d:["A law that every company must follow","A replacement for environmental legislation","A standard that only applies to chemical plants","A one-off certificate that never needs auditing"],
+   e:"Certification is voluntary, but certified organisations are audited and must meet their legal obligations."}
+ ]},
+{id:"waste", lo:2, ac:"2.3", topic:"Environmental legislation: waste and pollution",
+ tip:"Waste duty of care: store waste safely, segregate hazardous waste, use authorised carriers with the right paperwork, and never pour oils or coolants down drains.",
+ v:[
+  {s:["Under the Environmental Protection Act 1990, businesses that produce waste have a 'duty of care'. This means they must:", "The waste duty of care requires a business to:"],
+   a:["Store waste safely and pass it only to an authorised carrier with the correct paperwork"],
+   d:["Burn all waste on site to save money","Put all waste in the general skip","Bury scrap metal on company land","Only worry about waste once it leaves the site"],
+   e:"The duty of care follows waste from production to final disposal."},
+  {s:["Used oils, solvents and oily rags from a workshop are normally classed as:", "Waste such as used solvent, contaminated oil and oily rags falls into which category?"],
+   a:["Hazardous waste that must be segregated and removed by an authorised contractor"],
+   d:["General waste that can go in any skip","Inert waste suitable for landfill without controls","Recyclable waste for the public recycling bin","Waste that can be poured into a surface water drain"],
+   e:"The Hazardous Waste Regulations require such waste to be kept separate and moved with consignment paperwork."},
+  {s:["Which Act controls dark smoke from chimneys and from burning waste on trade premises?", "Burning scrap cable on site to recover the copper could be an offence under the:"],
+   a:["Clean Air Act"], d:["Radioactive Substances Act","Health and Safety (First-Aid) Regulations","Lifting Operations and Lifting Equipment Regulations","Manual Handling Operations Regulations"],
+   e:"The Clean Air Act prohibits dark smoke from chimneys and from industrial or trade premises."},
+  {s:["Pouring waste coolant into a yard drain is wrong mainly because:", "Why must coolant and oil never be tipped down a surface water drain?"],
+   a:["Surface water drains often lead straight to rivers, so it causes pollution and is an offence"],
+   d:["It makes the workshop floor slippery","It is only a problem if HSE sees it","It wastes coolant that could be reused","Drains are only meant for rainwater from offices"],
+   e:"Surface water usually goes untreated to watercourses, so pollution there is an environmental offence."}
+ ]},
+{id:"envimpl", lo:2, ac:"2.3", topic:"Implementing environmental legislation",
+ tip:"Environmental law is put into practice through permits, policies, waste segregation, spill control and training. The Environment Agency is the main regulator in England.",
+ v:[
+  {s:["Which body is mainly responsible for enforcing environmental permits and waste law in England?", "In England, pollution and waste offences are mainly regulated by:"],
+   a:["The Environment Agency"], d:["The Health and Safety Executive","The fire and rescue service","City & Guilds","Ofsted"],
+   e:"The Environment Agency regulates in England. SEPA and Natural Resources Wales have similar roles in Scotland and Wales."},
+  {s:["How is environmental legislation usually put into practice in an engineering company?", "Which is a practical way for an engineering firm to implement environmental law?"],
+   a:["Through environmental policies, permits, waste segregation, spill kits and staff training"],
+   d:["By leaving it entirely to the local council","By relying on PPE alone","By recording it in the accident book","By ignoring it unless there is an inspection"],
+   e:"Policies, procedures, equipment and training turn legal duties into day-to-day practice."},
+  {s:["Pollution Prevention and Control (PPC) legislation is mainly concerned with:", "The aim of Pollution Prevention and Control legislation is to:"],
+   a:["Control emissions to air, water and land from industrial installations through permits"],
+   d:["Guard dangerous parts of machinery","Report injuries to HSE","Test portable electrical appliances","Train first aiders"],
+   e:"PPC uses permits to control the overall environmental impact of industrial activities."},
+  {s:["The Radioactive Substances Act can be relevant to fabrication companies because:", "Why might a welding fabrication company need to comply with radioactive substances legislation?"],
+   a:["Radioactive sources used in industrial radiography for weld inspection must be controlled"],
+   d:["It controls noise from grinders","It sets the colours of gas cylinders","It covers manual handling of heavy plate","It regulates first aid boxes"],
+   e:"Gamma radiography of welds uses sealed radioactive sources, which are strictly controlled."}
+ ]},
+{id:"signtypes", lo:2, ac:"2.4", topic:"Safety sign types",
+ tip:"Shape and colour: red circle with bar = prohibition, blue circle = mandatory, yellow triangle = warning, green rectangle = safe condition, red rectangle = fire equipment.",
+ v:[
+  {s:["Which describes a prohibition sign?", "A sign telling you that you must NOT do something, such as 'no smoking', looks like:"],
+   a:["A red circle with a diagonal line on a white background"],
+   d:["A blue circle with a white symbol","A yellow triangle with a black border","A green rectangle with a white symbol","A red rectangle with a white symbol"],
+   e:"Prohibition signs are round, with a red border and a red diagonal bar."},
+  {s:["Which describes a mandatory sign?", "A sign telling you that you MUST do something, such as wear eye protection, looks like:"],
+   a:["A blue circle with a white symbol"],
+   d:["A red circle with a diagonal line on a white background","A yellow triangle with a black border","A green rectangle with a white symbol","A red rectangle with a white symbol"],
+   e:"Mandatory signs are blue circles with a white pictogram."},
+  {s:["Which describes a warning sign?", "A sign warning of a hazard, such as 'danger: electricity', looks like:"],
+   a:["A yellow triangle with a black border"],
+   d:["A red circle with a diagonal line on a white background","A blue circle with a white symbol","A green rectangle with a white symbol","A red rectangle with a white symbol"],
+   e:"Warning signs are yellow (amber) triangles with a black border and symbol."},
+  {s:["Which describes a safe condition sign?", "A sign showing a first aid point or emergency escape route looks like:"],
+   a:["A green rectangle or square with a white symbol"],
+   d:["A red circle with a diagonal line on a white background","A blue circle with a white symbol","A yellow triangle with a black border","A red rectangle with a white symbol"],
+   e:"Safe condition signs (first aid, escape routes, eyewash) are green with white symbols."},
+  {s:["Which describes a fire equipment sign?", "A sign showing where a fire extinguisher or fire alarm call point is located looks like:"],
+   a:["A red rectangle or square with a white symbol"],
+   d:["A red circle with a diagonal line on a white background","A blue circle with a white symbol","A yellow triangle with a black border","A green rectangle with a white symbol"],
+   e:"Fire equipment signs are red squares or rectangles with white pictograms."}
+ ]},
+{id:"signuse", lo:2, ac:"2.4", topic:"Purpose of health and safety signs",
+ tip:"Signs give information where risks cannot be removed by other means. Read the symbol together with the shape and colour.",
+ v:[
+  {s:["Why are safety signs used in a workshop?", "The main purpose of safety signs is to:"],
+   a:["Warn or instruct people about risks that cannot be avoided or adequately controlled by other means"],
+   d:["Replace the need for a risk assessment","Decorate the workplace","Make PPE unnecessary","Show visitors where to park"],
+   e:"Signs back up other controls. They do not replace them."},
+  {s:["A green sign with a white running figure and an arrow means:", "What does a green sign showing a running person and an arrow indicate?"],
+   a:["Emergency exit or escape route this way"],
+   d:["Running is allowed in this area","Assembly point for lifting operations","No entry for pedestrians","First aid room"],
+   e:"Green signs show safe conditions such as escape routes."},
+  {s:["A yellow triangular sign with a lightning flash means:", "What does a yellow triangle showing a lightning bolt warn about?"],
+   a:["Danger of electric shock"],
+   d:["You must isolate the supply","No electrical equipment allowed","An electrical isolator is located here","A fire alarm call point is located here"],
+   e:"Yellow triangles warn of a hazard; the lightning flash means electricity."},
+  {s:["A blue circular sign showing a head wearing ear defenders means:", "What does a blue round sign with ear defenders on it require?"],
+   a:["Hearing protection must be worn"],
+   d:["Noisy area, hearing protection optional","Ear defenders are not allowed","Hearing protection is available here","Personal music players must not be used"],
+   e:"Blue circles are mandatory: you must follow the instruction shown."}
+ ]},
+
+/* ---------------- Outcome 3 (9) ---------------- */
+{id:"firstaid", lo:3, ac:"3.1", topic:"First aid",
+ tip:"First aid aims to preserve life, stop the condition getting worse and promote recovery. Know where the first aid box and eyewash are and who the first aiders are.",
+ v:[
+  {s:["Which regulations require employers to provide adequate first aid equipment, facilities and people?", "First aid provision at work is required by the:"],
+   a:["Health and Safety (First-Aid) Regulations 1981"],
+   d:["Reporting of Injuries, Diseases and Dangerous Occurrences Regulations 2013","Control of Substances Hazardous to Health Regulations 2002","Lifting Operations and Lifting Equipment Regulations 1998","Regulatory Reform (Fire Safety) Order 2005"],
+   e:"The First-Aid Regulations 1981 require adequate and appropriate equipment, facilities and people."},
+  {s:["Why is prompt first aid needed after an injury at work?", "The main aims of first aid are to:"],
+   a:["Preserve life, stop the condition getting worse and promote recovery"],
+   d:["Decide who was to blame","Avoid having to call an ambulance","Complete the RIDDOR report","Replace hospital treatment"],
+   e:"First aid is the immediate care given until professional help arrives."},
+  {s:["When you start in a new workshop, what should you find out about first aid?", "Which first aid information should every new starter know?"],
+   a:["Where the first aid box and eyewash station are, and who the trained first aiders are"],
+   d:["How to prescribe medicine to colleagues","Which hospital has the shortest waiting time","Nothing, because first aiders will find you","The first aider's home address"],
+   e:"The unit range highlights the location of facilities and of qualified first aiders."},
+  {s:["A colleague gets metal dust in their eye. Without specialist training, the best first aid action is to:", "Grit is in a worker's eye. What should you do?"],
+   a:["Rinse the eye gently with clean water or sterile eyewash and get a first aider"],
+   d:["Remove the particle with the corner of a rag","Use a magnet to pull the particle out","Rub the eye until the particle moves","Ignore it unless it still hurts the next day"],
+   e:"Irrigate and get help. Never try to remove an embedded particle yourself."}
+ ]},
+{id:"skin", lo:3, ac:"3.2", topic:"Protecting skin, hands and limbs",
+ tip:"Protect skin and limbs: suitable gloves, pre-work and after-work creams, proper skin cleansers, and no loose clothing, long hair or gloves near rotating parts.",
+ v:[
+  {s:["Repeated skin contact with cutting fluids and solvents can cause:", "A common skin condition linked to handling oils, coolants and solvents is:"],
+   a:["Dermatitis"], d:["Arc eye","Tinnitus","Hand-arm vibration syndrome","Asbestosis"],
+   e:"Dermatitis is inflammation of the skin and is a RIDDOR-reportable occupational disease when linked to work."},
+  {s:["Which statement about pre-work barrier creams is correct?", "What is the purpose of a barrier cream applied before work?"],
+   a:["They help make contamination easier to wash off, but are not a substitute for gloves"],
+   d:["They give full protection, so gloves are not needed","They heal cuts and burns","They cool the skin after welding","They remove the need to wash hands"],
+   e:"HSE does not treat pre-work creams as PPE. Gloves and good washing come first."},
+  {s:["Why must long hair be tied back and loose clothing fastened when using a pillar drill or lathe?", "The main danger from loose clothing, jewellery and long hair near rotating machinery is:"],
+   a:["Entanglement in rotating parts, which can drag the person in"],
+   d:["Static electricity building up on the machine","The machine drawing more power","Reduced accuracy of the cut","Overheating in hot weather"],
+   e:"Rotating spindles and chucks can catch hair, sleeves and jewellery in a fraction of a second."},
+  {s:["Why should gloves NOT normally be worn when operating a pillar drill?", "What is the main hazard of wearing gloves at a rotating drill?"],
+   a:["A glove can be caught by the rotating chuck or drill and pull the hand in"],
+   d:["Gloves make the drill run hotter","Gloves reduce measuring accuracy","Gloves are only for welding","Gloves blunt the drill bit"],
+   e:"Gloves can snag on rotating parts. Use them for handling sharp material, not at the running spindle."},
+  {s:["The correct way to clean oil and grime from your hands is to:", "Which method of cleaning skin at work is correct?"],
+   a:["Use a suitable skin cleanser and water, then dry and apply after-work cream"],
+   d:["Use paraffin or degreasing solvent","Use a rag soaked in thinners","Use a rag contaminated with swarf","Blow it off with compressed air"],
+   e:"Solvents strip the skin's natural oils and cause dermatitis; compressed air can force particles into the skin."}
+ ]},
+{id:"eyes", lo:3, ac:"3.2", topic:"Eye and face protection",
+ tip:"Arc eye is caused by UV. BS EN 166 covers general eye protection, BS EN 175 welding face protection and BS EN 169 welding filters. A higher shade number is darker.",
+ v:[
+  {s:["'Arc eye' is caused by exposure of the eyes to:", "Which radiation from a welding arc causes arc eye (welder's flash)?"],
+   a:["Ultraviolet (UV) radiation"], d:["X-rays","Sound waves","Microwaves","Radio waves"],
+   e:"UV from the arc inflames the surface of the eye. It can affect bystanders as well as the welder."},
+  {s:["Which standard covers general personal eye protection such as safety spectacles and goggles?", "Safety spectacles for grinding should be marked as meeting:"],
+   a:["BS EN 166"], d:["BS EN 1089-3","BS EN 3","ISO 14001","ISO 9001"],
+   e:"EN 166 is the general specification for personal eye protection."},
+  {s:["For welding filters, a higher shade number means:", "What does increasing the shade number of a welding filter do?"],
+   a:["A darker filter giving more protection from a brighter arc"],
+   d:["A lighter filter for brighter arcs","A filter for gas welding only","An older filter","A filter that also blocks noise"],
+   e:"Higher shade numbers filter more strongly. Choose the shade for the process and current."},
+  {s:["Welding helmets and hand shields for eye and face protection during welding are covered by:", "Which standard applies to equipment for eye and face protection during welding and allied processes?"],
+   a:["BS EN 175"], d:["BS EN 1089-3","BS EN 3","ISO 14001","ISO 9001"],
+   e:"EN 175 covers welding helmets and shields, which use filters to EN 169 or EN 379."}
+ ]},
+{id:"shockaction", lo:3, ac:"3.3", topic:"Emergency action for electric shock",
+ tip:"Electric shock: isolate first, never touch the casualty while they are live, separate with dry non-conducting material, call 999 and start CPR if they are not breathing normally.",
+ v:[
+  {s:["You find a colleague receiving an electric shock from a faulty power tool. What is the FIRST thing you should do?", "A person is still in contact with a live cable. The first action is to:"],
+   a:["Switch off or isolate the electrical supply without touching the casualty"],
+   d:["Pull the casualty away by the arm","Throw water over the casualty","Start chest compressions straight away","Go and find the supervisor first"],
+   e:"If you touch someone who is still live you can become a second casualty."},
+  {s:["If a low voltage supply cannot be switched off quickly, how can the casualty be separated from it?", "Which is the safest way to break contact with a low voltage supply that cannot be isolated?"],
+   a:["Stand on dry insulating material and push them clear with something non-conductive, such as a dry wooden broom handle"],
+   d:["Lever the cable away with a metal bar","Grab their clothing with wet hands","Cut the cable with side cutters","Wait for the circuit breaker to trip on its own"],
+   e:"Use dry, non-conducting materials only. For high voltage, stay well clear and wait for isolation."},
+  {s:["Once the casualty is clear of the supply and is not breathing normally, you should:", "After separating a shock casualty from the supply, they are not breathing normally. What next?"],
+   a:["Call 999 and start CPR, using a defibrillator if one is available"],
+   d:["Give them a drink of water","Put them under a cold shower","Leave them to recover alone","Wait to see if breathing restarts before calling for help"],
+   e:"Early CPR and defibrillation give the best chance of survival."},
+  {s:["After an electric shock, a casualty says they feel fine. Why should they still be checked by a medical professional?", "Why does someone who has had an electric shock need medical assessment even if they seem well?"],
+   a:["Electric shock can cause internal burns and heart rhythm problems that are not obvious"],
+   d:["It is only needed for insurance purposes","RIDDOR requires every shock to go to hospital","To find out who caused the fault","It is not needed if they feel fine"],
+   e:"Current passing through the body can damage tissue and the heart without visible signs."}
+ ]},
+{id:"shockprev", lo:3, ac:"3.4", topic:"Precautions to avoid electric shock",
+ tip:"Prevent shocks with 110 V centre-tapped supplies, RCDs, earthing, pre-use checks of leads and plugs, dry PPE and isolation before work.",
+ v:[
+  {s:["Portable tools on site are often supplied at 110 V from a centre-tapped transformer. What is the safety benefit?", "Why are 110 V centre-tapped-to-earth supplies used for portable tools?"],
+   a:["The maximum voltage to earth is limited to 55 V, reducing the severity of a shock"],
+   d:["The tools become more powerful","Earthing is no longer needed","The tools cannot overheat","The tools never need inspecting"],
+   e:"With the centre tap earthed, each side of a 110 V supply is only 55 V to earth."},
+  {s:["A residual current device (RCD) protects people by:", "How does an RCD reduce the risk of a fatal electric shock?"],
+   a:["Cutting off the supply quickly when it detects current leaking to earth"],
+   d:["Reducing the supply voltage to 110 V","Stopping the cable being cut","Allowing a higher fuse rating","Keeping the tool running if a fault occurs"],
+   e:"An RCD (typically 30 mA for personal protection) compares live and neutral currents and trips when they differ."},
+  {s:["Before using a portable electric tool, the user should:", "Which pre-use check should be made on an electric hand tool?"],
+   a:["Check the cable, plug and casing for damage and look for an in-date inspection label"],
+   d:["Open the casing to check the wiring","Touch the casing while it runs to test it","Fit a higher rated fuse","Only check it once a year"],
+   e:"User checks find most faults. Damaged equipment must be taken out of use and reported."},
+  {s:["The purpose of earthing the metal casing of electrical equipment is to:", "Why is the metal casing of a bench grinder connected to earth?"],
+   a:["Provide a path for fault current so the fuse or breaker operates and the casing does not stay live"],
+   d:["Make the equipment use less electricity","Stop the equipment making a noise","Allow it to work without a fuse","Increase the voltage at the tool"],
+   e:"Without an earth, a fault could leave the casing live, waiting for someone to touch it."},
+  {s:["Which practice reduces the risk of electric shock during MMA welding?", "When arc welding, which action helps prevent electric shock?"],
+   a:["Keep gloves and clothing dry and check leads for damaged insulation"],
+   d:["Use leads with only slightly exposed copper","Change electrodes with wet gloves","Kneel on wet ground for better balance","Leave the live electrode holder resting on the job"],
+   e:"Wet conditions and damaged insulation greatly increase the risk of shock from the welding circuit."}
+ ]},
+{id:"asphyx", lo:3, ac:"3.5", topic:"Asphyxiation and confined spaces",
+ tip:"Argon and CO2 sink and displace oxygen. Never enter a confined space to rescue someone without training and breathing apparatus, and never use oxygen to freshen the air.",
+ v:[
+  {s:["Shielding gases such as argon and carbon dioxide can cause asphyxiation in confined spaces because they:", "Why is argon leaking into a tank or pit dangerous?"],
+   a:["Are heavier than air, collect in low areas and displace oxygen"],
+   d:["Are highly flammable","Are lighter than air and rise to the roof","Give off a strong smell that causes fainting","Turn into acid when breathed"],
+   e:"Argon has no smell and gives no warning. Low spaces can fill and the oxygen level drops."},
+  {s:["Which regulations cover work in confined spaces such as tanks, vessels and pits?", "Entry into a confined space is controlled mainly by the:"],
+   a:["Confined Spaces Regulations 1997"],
+   d:["Electricity at Work Regulations 1989","Control of Noise at Work Regulations 2005","Lifting Operations and Lifting Equipment Regulations 1998","Health and Safety (First-Aid) Regulations 1981"],
+   e:"These regulations require entry to be avoided where possible, a safe system of work and emergency arrangements."},
+  {s:["A worker has collapsed inside a tank. What should you do?", "You see someone unconscious at the bottom of a pit where gas may be present. The correct action is to:"],
+   a:["Raise the alarm and do not enter unless you are trained and wearing breathing apparatus"],
+   d:["Climb in straight away and pull them out","Hold your breath and go in to rescue them","Run a petrol generator inside to power a fan","Pour water in to wake them"],
+   e:"Untrained rescuers often become extra casualties. Follow the emergency plan."},
+  {s:["Which of these is a cause of asphyxiation at work?", "Asphyxiation is most likely when:"],
+   a:["Working in a confined space with inadequate ventilation"],
+   d:["Wearing hearing protection in a noisy area","Using a cordless drill outdoors","Grinding with the guard fitted","Working at an open bench with LEV running"],
+   e:"The unit range names confined spaces and inadequate ventilation as the causes."},
+  {s:["Why must oxygen NEVER be used to 'sweeten' or freshen the air in a confined space?", "What is the danger of using an oxygen cylinder to freshen the air in a tank?"],
+   a:["Oxygen enrichment makes clothing and other materials burn fiercely and can cause a fire"],
+   d:["Oxygen is heavier than argon and traps it","Oxygen is poisonous to breathe","It is too expensive","It sets off the gas alarm"],
+   e:"Oxygen enrichment has caused fatal fires. Ventilate with fresh air instead."}
+ ]},
+{id:"dangocc", lo:3, ac:"3.6", topic:"Dangerous occurrences and hazardous malfunctions",
+ tip:"A dangerous occurrence is a listed near miss, such as failure of lifting equipment or a pressure system. It is reportable even when nobody is hurt.",
+ v:[
+  {s:["Under RIDDOR, a 'dangerous occurrence' is:", "Which describes a dangerous occurrence?"],
+   a:["A listed near-miss event that could have caused serious harm, even if nobody was hurt"],
+   d:["Any accident that causes a minor cut","An injury to a member of the public","A routine fire drill","A machine breakdown with no safety implications"],
+   e:"Dangerous occurrences are specific events listed in RIDDOR Schedule 2."},
+  {s:["Which of these is a reportable dangerous occurrence?", "Which event would be reportable to HSE as a dangerous occurrence?"],
+   a:["The collapse or failure of a load-bearing part of lifting equipment","The failure of a closed vessel or pipework in a pressure system"],
+   d:["A drill bit snapping during normal use","A fuse blowing in a kettle","The welding wire running out","A hacksaw blade going blunt"],
+   e:"Failures of lifting equipment and pressure systems are listed dangerous occurrences."},
+  {s:["What is meant by a 'hazardous malfunction' of equipment?", "Which is the best description of a hazardous malfunction?"],
+   a:["Equipment failing in a way that creates danger, such as a brake or safety interlock not working"],
+   d:["Equipment switched off for planned maintenance","A machine running slightly slower than normal","Equipment that is noisy but working safely","A tool that needs cleaning"],
+   e:"A hazardous malfunction is a fault that could lead to injury, so the equipment must be taken out of use and reported."},
+  {s:["Why must dangerous occurrences be reported even when nobody was injured?", "The reason for reporting near misses such as a crane hook failure is:"],
+   a:["They reveal serious failures that could cause harm next time, so causes can be investigated and prevented"],
+   d:["To find someone to blame","So the company can claim on its insurance","Because HSE fines every near miss","They do not need to be reported"],
+   e:"Learning from near misses prevents future injuries."}
+ ]},
+{id:"alarm", lo:3, ac:"3.7", topic:"Emergency alarm procedures",
+ tip:"On the alarm: make safe only if it is quick, leave by the nearest safe route, no lifts or belongings, go to the assembly point and wait until you are told it is safe to return.",
+ v:[
+  {s:["When the fire alarm sounds in the workshop, you should:", "What is the correct response to an emergency alarm?"],
+   a:["Make your work safe if it is quick to do, leave by the nearest safe escape route and go to the assembly point"],
+   d:["Finish the weld you are on, then collect your belongings","Use the lift to get out faster","Wait to see if it is a false alarm","Go to the canteen to find your friends"],
+   e:"Leave promptly by the nearest safe route and report to the assembly point."},
+  {s:["Re-entering a building after an evacuation is allowed:", "After evacuating, when can you go back into the building?"],
+   a:["Only when a person in authority, such as the fire marshal, says it is safe"],
+   d:["As soon as the alarm stops","After ten minutes","When you think the danger has passed","When your supervisor leaves the assembly point"],
+   e:"The unit range says: do not return until authorised."},
+  {s:["Why is it important to report to the assembly point and not leave the site?", "What is the purpose of a roll call at the assembly point?"],
+   a:["To confirm everyone is out so rescuers are not sent in to look for people who are safe"],
+   d:["So the fire service can collect PPE","To fill in the accident book","To give everyone a break","To find out who set off the alarm"],
+   e:"An unaccounted-for person may lead firefighters to search a burning building."},
+  {s:["Why are fire drills carried out regularly?", "The main reason for holding regular evacuation drills is:"],
+   a:["So people know the escape routes and the procedure becomes automatic"],
+   d:["To test whether the fire service is ready","To give people an extra break","Because RIDDOR requires them weekly","To check the extinguishers are full"],
+   e:"Practice means people react correctly without hesitation in a real emergency."}
+ ]},
+{id:"fire", lo:3, ac:"3.8", topic:"Fire prevention",
+ tip:"Fire triangle: heat, fuel, oxygen. Match extinguishers to fire classes, control hot work, keep oil and grease away from oxygen fittings and fit flashback arrestors.",
+ v:[
+  {s:["The three elements of the fire triangle are:", "For a fire to start and keep burning it needs:"],
+   a:["Heat, fuel and oxygen"], d:["Heat, fuel and carbon dioxide","Fuel, water and oxygen","Sparks, smoke and heat","Oxygen, nitrogen and heat"],
+   e:"Remove any one side (cooling, starving or smothering) and the fire goes out."},
+  {s:["A CO2 extinguisher (black label) is the best choice for:", "Which fire is a carbon dioxide extinguisher most suitable for?"],
+   a:["Fires involving electrical equipment"],
+   d:["Burning wood and paper only","Burning metals such as magnesium","Burning cooking oil in a deep fat fryer","Any fire, including Class D"],
+   e:"CO2 is used on Class B liquids and electrical fires. It does not conduct electricity and leaves no residue."},
+  {s:["Which class of fire involves flammable liquids such as thinners and paraffin?", "Burning solvent spilled on the floor is a fire of which class?"],
+   a:["Class B"], d:["Class A","Class C","Class D","Class F"],
+   e:"A solids, B flammable liquids, C gases, D metals, F cooking oils and fats."},
+  {s:["Why must a water extinguisher (red label) never be used on an electrical fire?", "What is the danger of using water on a fire in a live welding set?"],
+   a:["Water conducts electricity, so the user could get an electric shock"],
+   d:["Water makes the fire hotter","Water extinguishers only work on oil","Water costs too much","It is fine as long as the extinguisher is new"],
+   e:"Isolate the supply and use CO2 on electrical fires."},
+  {s:["Before welding or cutting near combustible materials, which precaution helps prevent fire?", "Which is a fire prevention measure for hot work?"],
+   a:["Remove or cover combustibles, have an extinguisher ready and keep a fire watch after the work finishes"],
+   d:["Spray the area with oil to stop sparks sticking","Prop fire doors open to improve ventilation","Weld faster so sparks have less time to land","Switch off the fire alarm to prevent false alarms"],
+   e:"Sparks can smoulder unseen, so the area is watched for a period after hot work ends."},
+  {s:["Why must oil or grease never be used on oxygen cylinder valves or regulators?", "What is the danger of greasing an oxygen regulator thread?"],
+   a:["Oil and grease can ignite violently in contact with high pressure oxygen"],
+   d:["It makes the valve too slippery to turn","It changes the colour of the flame","It only contaminates the weld","It is only a problem with acetylene"],
+   e:"High pressure oxygen and oil can ignite without a flame or spark."},
+  {s:["The purpose of a flashback arrestor on oxy-fuel equipment is to:", "Why are flashback arrestors fitted to oxy-acetylene equipment?"],
+   a:["Stop a flame travelling back through the hose into the regulator and cylinder"],
+   d:["Increase the gas pressure","Mix the gases before the blowpipe","Reduce noise","Measure gas flow"],
+   e:"Flashback arrestors stop a flashback reaching the cylinder and causing an explosion."},
+  {s:["In the UK, an acetylene cylinder is identified by:", "Which colour scheme identifies an acetylene cylinder in the UK?"],
+   a:["A maroon body and shoulder"], d:["A white shoulder","A dark green shoulder","A grey shoulder","A black shoulder"],
+   e:"Acetylene cylinders are maroon. Oxygen has a white shoulder, argon dark green, CO2 grey, nitrogen black."},
+  {s:["In England and Wales, fire safety in workplaces is mainly covered by:", "Which legislation requires the responsible person to carry out a fire risk assessment in England and Wales?"],
+   a:["The Regulatory Reform (Fire Safety) Order 2005"], d:["The Clean Air Act","The COMAH Regulations","LOLER 1998","The Radioactive Substances Act"],
+   e:"The Fire Safety Order places duties on the responsible person, including a fire risk assessment."}
+ ]},
+
+/* ---------------- Outcome 4 (11) ---------------- */
+{id:"ppe", lo:4, ac:"4.1", topic:"Personal protective equipment",
+ tip:"Choose PPE for the operation: welding helmet, gauntlets, flame-retardant clothing and boots for welding; eye and hearing protection for grinding. Report damaged PPE.",
+ v:[
+  {s:["Which set of PPE is most suitable for MMA welding?", "A welder about to start MMA welding should wear:"],
+   a:["Welding helmet with the correct filter, leather gauntlets, flame-retardant overalls and safety boots"],
+   d:["Clear safety spectacles, nitrile gloves and a nylon jacket","Ear defenders and a hard hat only","Sunglasses, cotton gloves and trainers","A dust mask and a rubber apron only"],
+   e:"MMA needs protection from UV, spatter, heat and dropped material. Synthetic clothing can melt."},
+  {s:["When using an angle grinder, which PPE is essential?", "Which PPE should be worn for grinding a weld flush?"],
+   a:["Eye and face protection and hearing protection, chosen from the risk assessment"],
+   d:["A welding helmet only","Sunglasses","A disposable paper apron","None, because the guard gives enough protection"],
+   e:"Grinding throws particles at high speed and is often noisy."},
+  {s:["Which regulations require employers to provide suitable PPE free of charge where risks cannot be adequately controlled by other means?", "The duty to provide suitable PPE at work comes mainly from the:"],
+   a:["Personal Protective Equipment at Work Regulations 1992"],
+   d:["Manual Handling Operations Regulations 1992","Health and Safety (First-Aid) Regulations 1981","Control of Major Accident Hazards Regulations 2015","Lifting Operations and Lifting Equipment Regulations 1998"],
+   e:"The PPE Regulations 1992 (amended in 2022 to cover limb (b) workers) require suitable PPE, training and maintenance."},
+  {s:["Safety boots with steel or composite toecaps mainly protect against:", "The main purpose of a toecap in a safety boot is protection from:"],
+   a:["Crushing injuries from dropped objects"], d:["Electric shock in all situations","Noise","Welding fume","Arc eye"],
+   e:"Toecaps protect the toes from impact and compression."},
+  {s:["What should you do if your PPE is damaged?", "Your welding gauntlet has a hole burnt through it. You should:"],
+   a:["Stop using it and report it so it can be replaced"],
+   d:["Patch it with tape and carry on","Keep using it until the end of the week","Swap it with a colleague's without telling anyone","Throw it away and work without it"],
+   e:"Employees must report loss of or defects in PPE."}
+ ]},
+{id:"rpe", lo:4, ac:"4.2", topic:"Respiratory protective equipment",
+ tip:"LEV is expected for indoor welding, with RPE for any fume left over. Tight-fitting RPE needs face-fit testing. Oxygen-deficient spaces need breathing apparatus.",
+ v:[
+  {s:["Since HSE's 2019 change in enforcement, what control is expected for welding fume indoors, including mild steel fume?", "HSE now treats all welding fume, including mild steel fume, as able to cause lung cancer. What control is expected for indoor welding?"],
+   a:["Local exhaust ventilation (LEV), with suitable RPE if LEV alone does not adequately control the fume"],
+   d:["General ventilation through an open door is always enough","A nuisance dust mask for short jobs","No control for mild steel, only for stainless steel","RPE only, with no need for extraction"],
+   e:"HSE safety alert STSU1-2019: engineering controls such as LEV for all indoor welding, plus RPE for residual fume."},
+  {s:["Face-fit testing of tight-fitting RPE is carried out to:", "The reason a tight-fitting half mask must be face-fit tested is to:"],
+   a:["Make sure it seals on that person's face, otherwise contaminated air leaks in"],
+   d:["Check the filter colour code","Check the wearer's eyesight","Extend the life of the filter","Show the mask can be shared between workers"],
+   e:"A poor seal lets fume bypass the filter. Stubble also breaks the seal."},
+  {s:["Which RPE is needed for entry into a space where the oxygen level may be too low?", "Filtering respirators are NOT suitable in an oxygen-deficient atmosphere. What should be used instead?"],
+   a:["Breathing apparatus that supplies clean air from an independent source"],
+   d:["A disposable FFP3 mask","A half mask with a gas filter","A powered respirator with a particle filter","A cotton face covering"],
+   e:"Filters clean the air around you but cannot add oxygen."},
+  {s:["For protection against metal fume particles, RPE should have:", "Which type of RPE filter is designed for dust and fume particles?"],
+   a:["A particle filter (P rating), such as P3"],
+   d:["An organic vapour filter only","An ear defender insert","A welding filter lens","A carbon monoxide detector"],
+   e:"Fume is made of fine particles, so a particle filter is needed. Gas filters do not stop particles."},
+  {s:["Wearing suitable RPE while spraying solvent-based paint protects against:", "When spraying solvent-based paint, the RPE is there to stop:"],
+   a:["Breathing in solvent vapour and paint mist"], d:["Noise","Skin splashes","Arc eye","Crushing"],
+   e:"Spraying needs combined gas and particle filters, or air-fed equipment, as set out in the risk assessment."}
+ ]},
+{id:"liftra", lo:4, ac:"4.3", topic:"Risk assessment for mechanical lifting",
+ tip:"Plan every lift: know the weight and centre of gravity, check the SWL, the route and who is nearby. LOLER requires lifts to be planned by a competent person.",
+ v:[
+  {s:["Before a lift using a crane or hoist, the risk assessment should consider:", "Which factors must be considered when planning a lift with mechanical lifting equipment?"],
+   a:["The weight and centre of gravity of the load, the SWL of the equipment, the route and people nearby"],
+   d:["Only the colour of the load","Only the operator's years of experience","The price of the load","Only the time of day"],
+   e:"The assessment covers the load, the equipment, the environment and the people."},
+  {s:["Under LOLER, every lifting operation must be:", "LOLER requires lifting operations to be:"],
+   a:["Properly planned by a competent person, appropriately supervised and carried out safely"],
+   d:["Approved by HSE in advance","Recorded on video","Carried out by two operators at all times","Done only outside working hours"],
+   e:"This is regulation 8 of LOLER."},
+  {s:["The weight of a fabricated assembly is unknown. Before lifting it you should:", "You need to lift a fabrication with no weight marked on it. What should you do first?"],
+   a:["Find out or calculate the weight before choosing lifting equipment"],
+   d:["Try a lift and see if the hoist copes","Use the largest sling available","Ask someone to stand on the other end as a counterweight","Guess the weight from its size"],
+   e:"You cannot choose equipment with a suitable SWL without knowing the load."}
+ ]},
+{id:"loler", lo:4, ac:"4.4", topic:"LOLER requirements",
+ tip:"LOLER: SWL marked; thorough examination by a competent person every 6 months for accessories and people-lifting equipment, and every 12 months for other lifting equipment, unless a written scheme says otherwise.",
+ v:[
+  {s:["Under LOLER, lifting accessories such as slings and shackles must be thoroughly examined at least every:", "Unless a written examination scheme says otherwise, how often must lifting accessories be thoroughly examined?"],
+   a:["6 months"], d:["3 months","12 months","2 years","5 years"],
+   e:"HSE: 6 months for accessories and for equipment lifting people, 12 months for other lifting equipment."},
+  {s:["Under LOLER, an overhead crane used only for lifting goods must be thoroughly examined at least every:", "How often must lifting equipment that does not lift people be thoroughly examined, unless a written scheme says otherwise?"],
+   a:["12 months"], d:["1 month","6 weeks","3 years","5 years"],
+   e:"Equipment for lifting goods: at least every 12 months, or as set by an examination scheme."},
+  {s:["Lifting equipment used to lift people must be thoroughly examined at least every:", "Unless an examination scheme says otherwise, a mobile elevating work platform used to lift people must be thoroughly examined at least every:"],
+   a:["6 months"], d:["12 months","2 years","3 years","5 years"],
+   e:"People-lifting equipment has the shorter 6 month interval."},
+  {s:["What does LOLER require to be clearly marked on lifting equipment and accessories?", "Lifting equipment must be marked with its:"],
+   a:["Safe working load (SWL)"], d:["Date of manufacture only","Owner's home address","Weight of the last load lifted","Operator's name"],
+   e:"Regulation 7 of LOLER requires marking with the safe working load."},
+  {s:["Who must carry out a LOLER thorough examination?", "A thorough examination of lifting equipment must be done by:"],
+   a:["A competent person with suitable knowledge and experience"],
+   d:["Any operator before use","The HSE inspector","The apprentice who uses it most","The supplier's sales representative"],
+   e:"The competent person must be independent enough to make objective decisions."}
+ ]},
+{id:"liftrules", lo:4, ac:"4.5", topic:"Health and safety rules for mechanical lifting",
+ tip:"Hook over the centre of gravity, no shock loading, never under or over people, lower gently, never leave loads hanging and check test dates before use.",
+ v:[
+  {s:["Which is a correct rule when using a crane or hoist?", "Which rule should always be followed during a mechanical lift?"],
+   a:["Never walk under a suspended load or move it over people","Position the hook directly above the load's centre of gravity","Lower the load gently and never leave it suspended unattended"],
+   d:["Lift slightly over the SWL if the load is short","Jerk the load to free it if it sticks","Ride on the load to steady it","Leave the load hanging over lunch so it is ready afterwards"],
+   e:"These rules come straight from the unit guidance on mechanical lifting."},
+  {s:["Why should shock loading be avoided when lifting?", "What is the danger of snatching or jerking a load during a lift?"],
+   a:["A sudden jerk can raise the force on the equipment well above the static weight of the load"],
+   d:["It makes the load swing more slowly","It reduces the SWL marking","It only matters for very light loads","It wears out the operator's gloves"],
+   e:"Dynamic loads can exceed the SWL even when the load itself is within it."},
+  {s:["If the hook is not directly above the load's centre of gravity, the load will:", "What happens when a load is lifted with the hook off its centre of gravity?"],
+   a:["Tilt or swing as it leaves the ground"], d:["Become lighter","Lift more smoothly","Have a lower centre of gravity","Stay perfectly level"],
+   e:"The load moves until its centre of gravity hangs directly under the hook."},
+  {s:["You notice the examination date on a chain block has expired. You should:", "A hoist's thorough examination is out of date. What is the correct action?"],
+   a:["Not use it, label it out of use and report it"],
+   d:["Use it carefully for light loads","Use it once and report it later","Change the date on the label","Ask a colleague to use it instead"],
+   e:"Equipment without a current thorough examination must not be used."}
+ ]},
+{id:"accessories", lo:4, ac:"4.6", topic:"Lifting accessories",
+ tip:"Sling leg force rises as the angle between the legs widens. Eyebolt shoulders must sit flush. Pack sharp corners and take damaged slings out of use.",
+ v:[
+  {s:["As the angle between the legs of a two-leg sling increases, the force in each leg:", "Widening the included angle at the top of a sling makes the tension in each leg:"],
+   a:["Increases"], d:["Decreases","Stays the same","Becomes zero","Halves"],
+   e:"Wider angles mean more of each leg's tension pulls sideways, so total leg tension rises for the same load."},
+  {s:["When fitting a collar eyebolt, it must be:", "Which is correct when using a collar eyebolt?"],
+   a:["Screwed in fully so that the shoulder sits flush against the load"],
+   d:["Left a few turns loose so it can swivel","Packed out with washers if it is too long","Tightened with a hammer and drift","Fitted hand tight with the shoulder clear of the surface"],
+   e:"If the shoulder is not seated, an angled pull can bend or snap the eyebolt."},
+  {s:["Why should packing be used where a sling passes over sharp corners of a load?", "The purpose of corner protection under a sling is to:"],
+   a:["Prevent the sling being cut or damaged and protect the load"],
+   d:["Make the load lighter","Increase the SWL of the sling","Speed up the lift","Stop the hook turning"],
+   e:"Sharp edges can cut webbing or kink wire rope and cause sudden failure."},
+  {s:["Which of these must be taken out of use?", "Which item of lifting tackle should NOT be used?"],
+   a:["A wire rope sling with broken wires, kinks or crushing"],
+   d:["A sling with a legible SWL tag and an in-date examination","A clean, undamaged chain sling","A webbing sling that has been stored correctly","A shackle with the correct pin fitted"],
+   e:"Never use worn or damaged slings."},
+  {s:["Which lifting accessory joins a sling to a lifting point using a removable pin?", "A D-shaped or bow-shaped accessory with a screw pin, used to connect slings to lifting points, is a:"],
+   a:["Shackle"], d:["Hook","Eyebolt","Spreader beam","Master ring"],
+   e:"Shackles must have the correct pin, fully screwed home."}
+ ]},
+{id:"manhandling", lo:4, ac:"4.7", topic:"Manual Handling Operations Regulations 1992",
+ tip:"Manual handling: avoid, assess, reduce. Use TILE(O) to assess. Keep the load close, bend the knees and do not twist.",
+ v:[
+  {s:["Under the Manual Handling Operations Regulations 1992, the employer must FIRST:", "The first step in the manual handling hierarchy is to:"],
+   a:["Avoid hazardous manual handling so far as is reasonably practicable"],
+   d:["Provide back support belts","Train staff to lift with straight legs","Issue gloves","Assess the load's colour"],
+   e:"The order is avoid, assess what cannot be avoided, then reduce the risk."},
+  {s:["The acronym TILE(O) used in manual handling assessments stands for:", "In a manual handling assessment, TILE(O) means:"],
+   a:["Task, Individual, Load, Environment (Other factors)"],
+   d:["Time, Injury, Lift, Effort","Training, Inspection, Lifting, Equipment","Tools, Instructions, Location, Exit","Twist, Inspect, Lift, Exit"],
+   e:"TILE(O) prompts you to look at every factor that affects the risk."},
+  {s:["Which is good lifting technique for a load you have assessed as safe to lift?", "When lifting a load by hand you should:"],
+   a:["Keep the load close to the waist, bend the knees and avoid twisting"],
+   d:["Keep your legs straight and bend from the waist","Hold the load at arm's length","Twist to put the load down quickly","Jerk the load to build momentum"],
+   e:"Keeping the load close and avoiding twisting reduces strain on the back."},
+  {s:["Which duty do employees have under the Manual Handling Operations Regulations 1992?", "Under the manual handling regulations, an employee must:"],
+   a:["Make full and proper use of any system of work the employer provides to reduce the risk"],
+   d:["Carry out the employer's risk assessment","Lift any load they are told to, whatever its weight","Buy their own lifting aids","Report manual handling injuries directly to HSE"],
+   e:"Regulation 5 places this duty on employees."}
+ ]},
+{id:"ptw", lo:4, ac:"4.8", topic:"Permit to work",
+ tip:"A permit to work is a formal written control for high-risk work such as hot work, confined spaces, electrical work and pressure testing. It must be signed off and cancelled at the end.",
+ v:[
+  {s:["A permit to work is:", "Which best describes a permit to work system?"],
+   a:["A formal written system that controls high-risk work by setting out the hazards, precautions and who is authorised"],
+   d:["A licence to drive a forklift on public roads","A document allowing apprentices to work overtime","A visitor pass for the site","A receipt for issued PPE"],
+   e:"Permits make sure precautions are in place and checked before high-risk work starts."},
+  {s:["Which job would normally need a permit to work?", "Which task is most likely to require a permit to work?"],
+   a:["Hot work in an area where flammable materials are present","Entry into a confined space such as a tank","Pressure testing a vessel or pipework","Maintenance work on high voltage electrical equipment"],
+   d:["Filing a small component at the bench","Measuring a part with a micrometer","Sweeping a clear walkway","Reading a drawing"],
+   e:"Typical permits cover hot work, electrical work, maintenance, confined spaces and pressure testing."},
+  {s:["When work under a permit is finished, what must happen before the plant is put back into service?", "What is the final stage of a permit to work?"],
+   a:["The permit is handed back, the area checked, and the permit signed off and cancelled by the issuer"],
+   d:["The permit is thrown away","The operator restarts the plant straight away","The permit is kept open for next time","Nothing; the permit expires on its own"],
+   e:"Formal hand-back makes sure everyone is clear and the plant is safe to restart."},
+  {s:["Which information would you expect to see on a permit to work?", "A permit to work should include:"],
+   a:["The work to be done, the hazards, the isolations and precautions, the time period and authorised signatures"],
+   d:["The worker's wages","Only the date","The machine's purchase price","The name of the steel supplier"],
+   e:"The permit describes the job, controls and responsibilities and is signed by the issuer and the acceptor."}
+ ]},
+{id:"lockoff", lo:4, ac:"4.9", topic:"Lock-off procedures",
+ tip:"Lock-off: each person fits their own padlock and keeps the key, proves the equipment dead before starting, and removes only their own lock.",
+ v:[
+  {s:["Why is a lock-off (isolation) procedure used before maintenance on a machine?", "The purpose of locking off a machine before working on it is:"],
+   a:["To stop the machine being started or energised while someone is working on it"],
+   d:["To stop the machine being stolen","To save electricity","To stop the guard being cleaned","To show the machine is new"],
+   e:"A personal lock means nobody else can switch the supply back on."},
+  {s:["Three fitters are working on one machine. How should it be locked off?", "Several people are working on the same isolated machine. The correct method is:"],
+   a:["Each fitter fits their own padlock to a multi-lock hasp at the isolator"],
+   d:["One fitter fits a padlock and shares the key","A warning tag is enough without a lock","Only the supervisor fits a lock","The fuse is removed and left on top of the machine"],
+   e:"The supply cannot be restored until every person has removed their own lock."},
+  {s:["After locking off and before starting work, you should:", "Once the isolator is locked, what must be done before you start work?"],
+   a:["Prove the equipment is dead, for example by trying the start controls or testing with an approved tester"],
+   d:["Start straight away because the lock is fitted","Remove the warning tag","Give your key to a colleague","Switch the isolator back on to check it works"],
+   e:"You may have isolated the wrong supply. Always prove dead."},
+  {s:["Who should remove a personal padlock from an isolator?", "When can a personal lock-off padlock be removed?"],
+   a:["Only the person who fitted it, when their work is finished"],
+   d:["Anyone who needs to use the machine","The next shift's operator","The first person to arrive in the morning","Any supervisor without checking"],
+   e:"Removing someone else's lock could start the machine while they are inside it."}
+ ]},
+{id:"reporthaz", lo:4, ac:"4.10", topic:"Notifying and reporting hazards",
+ tip:"Report hazards straight away to your supervisor, a safety representative or advisor, and fire hazards to the fire marshal. Make the area safe if you can.",
+ v:[
+  {s:["You spot a damaged cable on a welding set. Who should you report it to first?", "Who should a hazard in the workshop normally be reported to first?"],
+   a:["Your supervisor"], d:["The HSE inspector directly","A friend at break time","The equipment supplier's website","No one; fix it yourself"],
+   e:"Supervisors can take the equipment out of use and arrange repair."},
+  {s:["When should a hazard be reported?", "The correct time to report a hazard you have found is:"],
+   a:["As soon as it is found, after making the area safe if you can"],
+   d:["At the end of the week","Only if someone has been injured","Only if a supervisor asks","At the next annual review"],
+   e:"Delay gives the hazard a chance to injure someone."},
+  {s:["Which hazard is most appropriate to report to a fire marshal?", "Which of these would you report to a fire marshal?"],
+   a:["A fire exit blocked by stacked steel"],
+   d:["A blunt drill bit","A typing error on a drawing","A late steel delivery","A broken vending machine"],
+   e:"Fire marshals are responsible for escape routes and fire equipment."},
+  {s:["Apart from supervisors, who else can workers report health and safety concerns to?", "Which people at work can you also report hazards to?"],
+   a:["Health and safety representatives and advisors"],
+   d:["The local newspaper","Social media","Customers","Canteen staff"],
+   e:"The unit range lists supervisors, safety advisors and representatives, fire marshals and the site rescue team."}
+ ]},
+{id:"lone", lo:4, ac:"4.11", topic:"Working in isolation",
+ tip:"Do not work alone in confined spaces, at height, in trenches, near unguarded machinery, where there is a fire risk or with toxic or corrosive substances.",
+ v:[
+  {s:["In which situation is working alone unadvisable or unsafe?", "Which task should NOT be done by someone working alone?"],
+   a:["Entering a confined space such as a tank","Hot work where there is a fire risk","Working in a trench","Working close to unguarded machinery","Handling toxic or corrosive substances"],
+   d:["Reading drawings in the office","Filing paperwork","Brushing down a clear workbench","Checking stock in a store room"],
+   e:"The unit range lists confined spaces, heights, trenches, unguarded machinery, fire risks, toxic substances and site work."},
+  {s:["Why is working alone in a confined space unsafe?", "The main danger of lone working in a confined space is that:"],
+   a:["Nobody would be there to raise the alarm or start a rescue if something went wrong"],
+   d:["It is slower than working in a pair","Confined spaces are always too noisy","It only breaks company rules","It is not unsafe if the person is experienced"],
+   e:"A standby person outside is part of the safe system of work."},
+  {s:["If lone working cannot be avoided, which control helps?", "Which measure reduces the risk for someone who has to work alone?"],
+   a:["Regular check-ins or an alarm system so someone knows where they are and can get help"],
+   d:["Working faster to finish sooner","Switching off their mobile phone to concentrate","Locking the doors so nobody disturbs them","Not telling anyone, to avoid fuss"],
+   e:"Lone workers need a way to raise help and someone checking on them."}
+ ]}
+];
+
+
+
+/* ===== Unit 301 practice test app ===== */
+const TEST_SECONDS = 60 * 60;          // C&G test spec: 1 hour
+const TOTAL_Q = 40;                    // C&G test spec: 40 questions
+const PFX = "u301.";
+const ALPHA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const app = document.getElementById("app");
+
+/* ---------- storage (this browser only) ---------- */
+const mem = {};
+function load(k, d) { try { const v = localStorage.getItem(PFX + k); return v ? JSON.parse(v) : d; } catch (e) { return k in mem ? mem[k] : d; } }
+function save(k, v) { mem[k] = v; try { localStorage.setItem(PFX + k, JSON.stringify(v)); } catch (e) {} }
+function drop(k) { delete mem[k]; try { localStorage.removeItem(PFX + k); } catch (e) {} }
+
+/* ---------- helpers ---------- */
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function rnd() { try { return crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296; } catch (e) { return Math.random(); } }
+function pick(a) { return a[Math.floor(rnd() * a.length)]; }
+function shuffle(a) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+function fmtTime(s) { s = Math.max(0, Math.round(s)); const m = Math.floor(s / 60), r = s % 60; return m + ":" + String(r).padStart(2, "0"); }
+function fmtDate(ts) { return new Date(ts).toLocaleString("en-GB", {day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit"}); }
+function pct(a, b) { return b ? Math.round(100 * a / b) : 0; }
+const BANDS = [
+  {min:80, n:"Distinction", c:"#15803d", fg:"#fff", rgb:[0.082, 0.502, 0.239]},
+  {min:70, n:"Merit",       c:"#1d4ed8", fg:"#fff", rgb:[0.114, 0.306, 0.847]},
+  {min:60, n:"Pass",        c:"#f59e0b", fg:"#111", rgb:[0.851, 0.533, 0.024]},
+  {min:0,  n:"Fail",        c:"#c62828", fg:"#fff", rgb:[0.776, 0.157, 0.157]}];
+function bandOf(p) { return BANDS.find(b => p >= b.min); }
+function band(p) { return bandOf(p).n; }
+function pill(p, text) { const b = bandOf(p); return `<span class="pill" style="background:${b.c};color:${b.fg}">${text == null ? b.n : text}</span>`; }
+const BAND_NOTE = "Bands: Distinction 80% and above, Merit 70 to 79%, Pass 60 to 69%, Fail below 60%. These are practice bands set for this course, not City & Guilds grades.";
+function cleanName(s) { return s.replace(/\s+/g, " ").trim(); }
+const LETTERS = ["A", "B", "C", "D"];
+
+/* ---------- class codes: U301-XXXXXX (5 random + 1 check) ---------- */
+function checkChar(body) { let s = 0; for (let i = 0; i < body.length; i++) s += (ALPHA.indexOf(body[i]) + 1) * (i + 3); return ALPHA[s % ALPHA.length]; }
+function newClassCode() { let b = ""; for (let i = 0; i < 5; i++) b += pick(ALPHA.split("")); return "U301-" + b + checkChar(b); }
+function normCode(s) { s = (s || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); if (s.startsWith("U301")) s = s.slice(4); return s ? "U301-" + s : ""; }
+function validCode(c) { const m = /^U301-([A-Z0-9]{5})([A-Z0-9])$/.exec(c); return !!m && [...m[1]].every(ch => ALPHA.includes(ch)) && checkChar(m[1]) === m[2]; }
+
+/* ---------- result codes (to pass results to the tutor without any server) ---------- */
+function fnv(str) { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36); }
+function b64u(str) { const bytes = new TextEncoder().encode(str); let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b)); return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function unb64u(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; const bin = atob(s); return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))); }
+function encodeResult(r) { const p = b64u(JSON.stringify([1, r.id, r.n, r.c, r.s, r.t, r.d, r.ts, r.lo])); return "R301." + p + "." + fnv("u301|" + p); }
+function decodeResult(code) {
+  const m = /^R301\.([A-Za-z0-9_-]+)\.([a-z0-9]+)$/.exec(code.trim()); if (!m || fnv("u301|" + m[1]) !== m[2]) return null;
+  try { const a = JSON.parse(unb64u(m[1])); if (a[0] !== 1) return null;
+    const r = {id:a[1], n:a[2], c:a[3], s:a[4], t:a[5], d:a[6], ts:a[7], lo:a[8]};
+    if (typeof r.n !== "string" || !Array.isArray(r.lo) || r.lo.length !== 4 || !(r.s >= 0 && r.s <= r.t)) return null; return r;
+  } catch (e) { return null; }
+}
+
+/* ---------- building a test ---------- */
+function buildRun(name, code) {
+  const seen = load("seen", {});
+  const qs = BANK.map(c => {
+    const all = c.v.map((_, i) => i);
+    let pool = all.filter(i => !(seen[c.id] || []).includes(i)); if (!pool.length) pool = all;
+    const vi = pick(pool), v = c.v[vi];
+    const ans = pick(v.a);
+    const opts = shuffle([ans].concat(shuffle(v.d).slice(0, 3)));
+    seen[c.id] = (seen[c.id] || []).concat(vi).slice(-(c.v.length - 1));
+    return {cid:c.id, lo:c.lo, ac:c.ac, topic:c.topic, vi, stem:pick(v.s), opts, k:opts.indexOf(ans)};
+  });
+  save("seen", seen);
+  const run = {id:Date.now().toString(36) + Math.floor(rnd() * 1e6).toString(36), name, code, start:Date.now(), qs:shuffle(qs), ans:Array(TOTAL_Q).fill(-1), flag:Array(TOTAL_Q).fill(false), cur:0};
+  save("run", run); return run;
+}
+const byId = Object.fromEntries(BANK.map(c => [c.id, c]));
+function explain(q) { return byId[q.cid].v[q.vi].e; }
+
+/* ---------- downloads: Claude page capability when hosted, normal download otherwise ---------- */
+let dl = null;
+try { if (window.claude && claude.use) claude.use("downloads").then(x => { dl = x; }).catch(() => {}); } catch (e) {}
+async function saveFile(filename, bytes, msgEl) {
+  const say = (t, cls) => { if (msgEl) { msgEl.textContent = t; msgEl.className = "msg " + (cls || ""); } };
+  if (dl) {
+    try { await dl.save({filename, data:bytes}); say("PDF saved: " + filename, "ok"); }
+    catch (e) { const c = e && e.code; say(c === "declined" ? "Save cancelled." : c === "host_unavailable" ? "This app cannot save files. Open the page in a browser on a computer to save the PDF." : "The PDF could not be saved here (" + (c || "error") + ").", c === "declined" ? "" : "err"); }
+    return;
+  }
+  try {
+    const url = URL.createObjectURL(new Blob([bytes], {type:"application/pdf"}));
+    const a = document.createElement("a"); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000); say("PDF downloaded: " + filename, "ok");
+  } catch (e) { say("The PDF could not be downloaded in this browser.", "err"); }
+}
+
+/* ---------- modal (built in, because browser dialogs are blocked in some views) ---------- */
+function ask(title, html, buttons) {
+  return new Promise(res => {
+    const m = document.getElementById("modal");
+    document.getElementById("mTitle").textContent = title;
+    document.getElementById("mBody").innerHTML = html;
+    const bx = document.getElementById("mBtns"); bx.innerHTML = "";
+    buttons.forEach((b, i) => { const el = document.createElement("button"); el.textContent = b.t; if (b.ghost) el.className = "ghost";
+      el.onclick = () => { m.classList.remove("on"); res(b.v); }; bx.appendChild(el); if (i === 0) setTimeout(() => el.focus(), 30); });
+    m.classList.add("on");
+  });
+}
+
+/* ================= HOME ================= */
+let timerId = null;
+function viewHome(msg) {
+  clearInterval(timerId); window.scrollTo(0, 0);
+  const run = load("run", null);
+  const resume = run && Date.now() - run.start < TEST_SECONDS * 1000 ? run : null;
+  if (run && !resume) { finish(run, true); return; }
+  const last = load("lastName", ""), lastCode = load("lastCode", "");
+  app.innerHTML = `
+  <section class="card">
+    <h1>Practice test</h1>
+    <p class="lead">40 multiple-choice questions in 60 minutes, spread across the four learning outcomes in the same proportions as the City &amp; Guilds unit 301 test specification. Every attempt covers the same 40 topics, but the questions are drawn from several versions of each, reworded and shuffled, so no two tests are the same.</p>
+    <div class="facts">${LOS.map(l => `<div><b>${l.q}</b><span>Outcome ${l.n}: ${esc(l.t)}</span></div>`).join("")}</div>
+    ${resume ? `<div class="card" style="margin-top:18px;background:var(--soft)"><b>Test in progress for ${esc(resume.name)}.</b> ${fmtTime(TEST_SECONDS - (Date.now() - resume.start) / 1000)} left.<div class="row"><button id="resume">Resume test</button><button class="ghost" id="abandon">Abandon it</button></div></div>` : ""}
+    <form id="startForm" autocomplete="off" novalidate>
+      <label for="nm">Your full name</label>
+      <input type="text" id="nm" maxlength="40" value="${esc(last)}">
+      <label for="cc">Class code (from your tutor)</label>
+      <input type="text" id="cc" maxlength="14" placeholder="U301-XXXXXX" value="${esc(lastCode)}">
+      <div class="hint">Leave blank to practise on your own. With a code, your result can go on the class leaderboard.</div>
+      <div class="row"><button type="submit">Start test</button></div>
+      <p class="msg ${msg ? "err" : ""}" id="startMsg">${msg ? esc(msg) : ""}</p>
+    </form>
+  </section>
+  <div class="grid2">
+    <section class="card"><h2>Class leaderboard</h2>
+      <p>See class rankings and add result codes from students who used other computers.</p>
+      <form id="boardForm" novalidate><label for="bc">Class code</label><input type="text" id="bc" maxlength="14" placeholder="U301-XXXXXX" value="${esc(lastCode)}">
+      <div class="row"><button type="submit">Open leaderboard</button></div><p class="msg" id="boardMsg"></p></form></section>
+    <section class="card"><h2>Tutors: create a class code</h2>
+      <p>Give the code to your group. Students enter it with their name.</p>
+      <form id="classForm" novalidate><label for="cn">Class name (optional, kept on this computer)</label><input type="text" id="cn" maxlength="50" placeholder="Fabrication and Welding, Group B">
+      <div class="row"><button type="submit">Create class code</button></div></form><div id="newCode"></div></section>
+  </div>
+  <section class="card"><h2>Privacy</h2>
+    <p>Everything stays in this browser on this computer: names, answers, results and leaderboards. Nothing is uploaded. Results move between computers only when someone copies a result code or saves a PDF.</p>
+    <button class="ghost" id="wipe">Clear all data on this computer</button><p class="msg" id="wipeMsg"></p></section>`;
+
+  if (resume) {
+    document.getElementById("resume").onclick = () => viewTest(resume);
+    document.getElementById("abandon").onclick = async () => { if (await ask("Abandon this test?", "<p>The answers so far will be deleted and no result will be saved.</p>", [{t:"Abandon", v:1}, {t:"Keep it", v:0, ghost:1}])) { drop("run"); viewHome(); } };
+  }
+  document.getElementById("startForm").onsubmit = e => {
+    e.preventDefault();
+    const name = cleanName(document.getElementById("nm").value);
+    const raw = document.getElementById("cc").value.trim(), code = normCode(raw);
+    const m = document.getElementById("startMsg"); m.className = "msg err";
+    if (name.length < 2) { m.textContent = "Enter your full name (at least 2 characters)."; return; }
+    if (!/^[\p{L}][\p{L} .'\-]*$/u.test(name)) { m.textContent = "Use letters, spaces, hyphens and apostrophes only in your name."; return; }
+    if (raw && !validCode(code)) { m.textContent = "That class code is not valid. Check it with your tutor, or leave it blank."; return; }
+    if (resume) { m.textContent = "Resume or abandon the test in progress first."; return; }
+    save("lastName", name); save("lastCode", code);
+    viewTest(buildRun(name, code));
+  };
+  document.getElementById("boardForm").onsubmit = e => {
+    e.preventDefault(); const code = normCode(document.getElementById("bc").value);
+    if (!validCode(code)) { const m = document.getElementById("boardMsg"); m.className = "msg err"; m.textContent = "Enter a valid class code, for example U301-K7QX4M."; return; }
+    viewBoard(code);
+  };
+  document.getElementById("classForm").onsubmit = e => {
+    e.preventDefault(); const code = newClassCode(), nm = cleanName(document.getElementById("cn").value);
+    const cls = load("classes", {}); cls[code] = {name:nm, ts:Date.now()}; save("classes", cls);
+    document.getElementById("newCode").innerHTML = `<p class="code">${code}</p><p class="hint">${nm ? esc(nm) + ". " : ""}Write this on the board. Codes include a check letter, so mistyped codes are rejected.</p><div class="row"><button class="ghost" id="goBoard">Open its leaderboard</button></div>`;
+    document.getElementById("goBoard").onclick = () => viewBoard(code);
+  };
+  document.getElementById("wipe").onclick = async () => {
+    if (!(await ask("Clear all data?", "<p>This deletes every result, leaderboard, class code and test in progress stored in this browser. It cannot be undone.</p>", [{t:"Delete everything", v:1}, {t:"Cancel", v:0, ghost:1}]))) return;
+    ["run", "seen", "results", "classes", "lastName", "lastCode", "last"].forEach(drop);
+    viewHome(); const w = document.getElementById("wipeMsg"); if (w) { w.className = "msg ok"; w.textContent = "All data on this computer has been cleared."; }
+  };
+}
+
+/* ================= TEST ================= */
+let RUN = null;
+function viewTest(run) {
+  RUN = run; window.scrollTo(0, 0);
+  app.innerHTML = `
+  <div class="bar"><span><b>${esc(run.name)}</b>${run.code ? " &middot; " + esc(run.code) : ""}</span><span>Time left <span class="timer" id="tm" aria-live="off"></span></span></div>
+  <div id="qbox"></div>
+  <div class="ctrl"><button class="ghost" id="prev">Previous</button><button class="ghost" id="flag"></button><span class="sp"></span><button id="next">Next</button></div>
+  <section class="card"><h2>Questions</h2>
+    <div class="legend"><span><i class="a"></i>Answered</span><span><i></i>Not answered</span><span><i class="f"></i>Flagged for review</span></div>
+    <div class="nav" id="nav"></div>
+    <p class="keys">Keyboard: 1 to 4 or A to D choose an answer, arrow keys move, F flags.</p>
+    <div class="row"><button id="finish">Finish and submit</button><span class="hint" id="cnt"></span></div>
+  </section>`;
+  document.getElementById("prev").onclick = () => go(RUN.cur - 1);
+  document.getElementById("next").onclick = () => go(RUN.cur + 1);
+  document.getElementById("flag").onclick = () => { RUN.flag[RUN.cur] = !RUN.flag[RUN.cur]; save("run", RUN); drawQ(); };
+  document.getElementById("finish").onclick = confirmFinish;
+  tick(); clearInterval(timerId); timerId = setInterval(tick, 1000);
+  drawQ();
+}
+function left() { return TEST_SECONDS - (Date.now() - RUN.start) / 1000; }
+function tick() {
+  const t = document.getElementById("tm"); if (!t || !RUN) { clearInterval(timerId); return; }
+  const l = left(); t.textContent = fmtTime(l); t.classList.toggle("low", l <= 300);
+  if (l <= 0) { clearInterval(timerId); finish(RUN, true); }
+}
+function go(i) { if (i < 0 || i >= TOTAL_Q) return; RUN.cur = i; save("run", RUN); drawQ(); document.getElementById("qbox").scrollIntoView({block:"nearest"}); }
+function drawQ() {
+  const q = RUN.qs[RUN.cur], a = RUN.ans[RUN.cur];
+  document.getElementById("qbox").innerHTML = `
+    <div class="qnum">Question ${RUN.cur + 1} of ${TOTAL_Q}</div>
+    <p class="stem" id="stem">${esc(q.stem)}</p>
+    <div class="opts" role="radiogroup" aria-labelledby="stem">${q.opts.map((o, i) =>
+      `<button class="opt" role="radio" aria-checked="${a === i}" data-i="${i}"><span class="l">${LETTERS[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>`;
+  document.querySelectorAll(".opt").forEach(b => b.onclick = () => choose(+b.dataset.i));
+  document.getElementById("prev").disabled = RUN.cur === 0;
+  const nx = document.getElementById("next"); nx.textContent = RUN.cur === TOTAL_Q - 1 ? "Review and finish" : "Next";
+  nx.onclick = RUN.cur === TOTAL_Q - 1 ? confirmFinish : () => go(RUN.cur + 1);
+  document.getElementById("flag").textContent = RUN.flag[RUN.cur] ? "Remove flag" : "Flag for review";
+  document.getElementById("nav").innerHTML = RUN.qs.map((_, i) =>
+    `<button data-i="${i}" class="${RUN.ans[i] >= 0 ? "ans" : ""} ${RUN.flag[i] ? "flg" : ""} ${i === RUN.cur ? "cur" : ""}" aria-label="Question ${i + 1}${RUN.ans[i] >= 0 ? ", answered" : ", not answered"}${RUN.flag[i] ? ", flagged" : ""}">${i + 1}</button>`).join("");
+  document.querySelectorAll("#nav button").forEach(b => b.onclick = () => go(+b.dataset.i));
+  const n = RUN.ans.filter(x => x >= 0).length;
+  document.getElementById("cnt").textContent = n + " of " + TOTAL_Q + " answered";
+}
+function choose(i) { RUN.ans[RUN.cur] = i; save("run", RUN); drawQ(); }
+async function confirmFinish() {
+  const un = RUN.ans.filter(x => x < 0).length, fl = RUN.flag.filter(Boolean).length;
+  const ok = await ask("Submit your test?", `<p>${TOTAL_Q - un} of ${TOTAL_Q} answered.${un ? ` <b>${un} not answered.</b> An unanswered question scores zero, so it is worth choosing your best option.` : ""}${fl ? ` ${fl} flagged for review.` : ""}</p><p>Time left: ${fmtTime(left())}. You cannot change answers after submitting.</p>`,
+    [{t:"Submit test", v:1}, {t:"Go back", v:0, ghost:1}]);
+  if (ok) finish(RUN, false);
+}
+document.addEventListener("keydown", e => {
+  if (!RUN || !document.getElementById("qbox") || document.getElementById("modal").classList.contains("on")) return;
+  if (e.target.matches("input,textarea") || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase(), m = {"1":0,"2":1,"3":2,"4":3,a:0,b:1,c:2,d:3};
+  if (k in m) { choose(m[k]); e.preventDefault(); }
+  else if (k === "arrowright") { go(RUN.cur + 1); e.preventDefault(); }
+  else if (k === "arrowleft") { go(RUN.cur - 1); e.preventDefault(); }
+  else if (k === "f") { RUN.flag[RUN.cur] = !RUN.flag[RUN.cur]; save("run", RUN); drawQ(); }
+});
+
+/* ================= RESULTS ================= */
+function score(run) {
+  const lo = [0, 0, 0, 0]; let s = 0;
+  run.qs.forEach((q, i) => { if (run.ans[i] === q.k) { s++; lo[q.lo - 1]++; } });
+  return {s, lo};
+}
+function finish(run, timedOut) {
+  clearInterval(timerId);
+  const {s, lo} = score(run);
+  const d = Math.min(TEST_SECONDS, Math.round((Date.now() - run.start) / 1000));
+  const rec = {id:run.id, n:run.name, c:run.code, s, t:TOTAL_Q, d, ts:Date.now(), lo};
+  const all = load("results", []); if (!all.some(r => r.id === rec.id)) { all.push(rec); save("results", all); }
+  drop("run"); RUN = null;
+  const done = {run, rec, timedOut};
+  save("last", done);
+  viewResults(done);
+}
+function analysis(done) {
+  const {run, rec} = done;
+  const los = LOS.map((l, i) => ({...l, got:rec.lo[i], p:pct(rec.lo[i], l.q)}));
+  const wrong = run.qs.map((q, i) => ({q, i, a:run.ans[i]})).filter(x => x.a !== x.q.k);
+  const weakTopics = []; const seenT = new Set();
+  wrong.slice().sort((x, y) => x.q.lo - y.q.lo || x.q.ac.localeCompare(y.q.ac, undefined, {numeric:true})).forEach(x => {
+    if (!seenT.has(x.q.cid)) { seenT.add(x.q.cid); weakTopics.push(byId[x.q.cid]); } });
+  const order = los.slice().sort((a, b) => a.p - b.p);
+  return {los, wrong, weakTopics, order, p:pct(rec.s, rec.t)};
+}
+const EXAM_TIPS = [
+  "You have 60 minutes for 40 questions, which is 90 seconds each. If a question takes longer, flag it and come back.",
+  "Read every word of the question. Watch for NOT, FIRST, MOST and BEST, which change what is being asked.",
+  "Cover the options, decide your answer, then look for it. Rule out options you know are wrong before choosing.",
+  "Learn the numbers that are easy to examine: 80, 85 and 87 dB(A); 15 days for over-seven-day RIDDOR reports; 21 days for improvement notices; 6 and 12 months for LOLER examinations.",
+  "Link every regulation to its hazard, and every sign shape and colour to its meaning. Many questions test exactly that link.",
+  "Never leave a question blank. A blank scores the same as a wrong answer."
+];
+function viewResults(done) {
+  window.scrollTo(0, 0);
+  const {run, rec, timedOut} = done, A = analysis(done);
+  const cls = load("classes", {})[rec.c];
+  const code = encodeResult(rec);
+  const strong = A.los.filter(l => l.p >= 80).map(l => "Outcome " + l.n);
+  app.innerHTML = `
+  <section class="card">
+    ${timedOut ? `<p class="badge">Time ran out: your answers were submitted automatically</p>` : ""}
+    <h1>${esc(rec.n)}: ${rec.s} out of ${rec.t}</h1>
+    <div class="facts">
+      <div style="border-color:${bandOf(A.p).c}"><b style="color:${bandOf(A.p).c === "#f59e0b" ? "#b45309" : bandOf(A.p).c}">${A.p}%</b><span>Score</span></div>
+      <div style="border-color:${bandOf(A.p).c}"><b>${pill(A.p)}</b><span>Result band</span></div>
+      <div><b>${fmtTime(rec.d)}</b><span>Time taken (of 60:00)</span></div>
+      <div><b>${rec.c ? esc(rec.c) : "None"}</b><span>${cls && cls.name ? esc(cls.name) : "Class code"}</span></div>
+    </div>
+    <p class="hint">${esc(BAND_NOTE)}</p>
+    <div class="row"><button id="pdf">Download results PDF</button><button class="ghost" id="again">Take another test</button>${rec.c ? `<button class="ghost" id="lb">Class leaderboard</button>` : ""}<button class="ghost" id="home">Home</button></div>
+    <p class="msg" id="pdfMsg"></p>
+  </section>
+  <section class="card"><h2>Performance by learning outcome</h2>
+    ${A.los.map(l => `<div class="lorow"><span>Outcome ${l.n}: ${esc(l.t)}</span><span class="num">${l.got} / ${l.q}</span><span class="num">${pill(l.p, l.p + "%")}</span><div class="meter" aria-hidden="true"><i style="width:${l.p}%;background:${bandOf(l.p).c}"></i></div></div>`).join("")}
+  </section>
+  <section class="card"><h2>Where to improve</h2>
+    ${A.wrong.length === 0 ? "<p>Full marks. Try again to meet different versions of the same topics.</p>" : `
+    <p>Focus first on <b>Outcome ${A.order[0].n}</b> (${A.order[0].p}%)${A.order[1].p < 80 ? ` and then <b>Outcome ${A.order[1].n}</b> (${A.order[1].p}%)` : ""}.${strong.length ? " Strongest: " + strong.join(", ") + "." : ""}</p>
+    <h3>Revision tips for the ${A.weakTopics.length} topic${A.weakTopics.length > 1 ? "s" : ""} you dropped marks on</h3>
+    <ul class="tips">${A.weakTopics.map(t => `<li><b>${esc(t.topic)}</b> (AC ${t.ac}). ${esc(t.tip)}</li>`).join("")}</ul>`}
+    <h3>Exam technique</h3>
+    <ul class="tips">${EXAM_TIPS.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+  </section>
+  <section class="card"><h2>Result code for your tutor</h2>
+    <p>${rec.c ? "This result is already on this computer's leaderboard for " + esc(rec.c) + ". If your tutor uses a different computer, copy this code and send it to them." : "You practised without a class code, so this result is not on a class leaderboard."}</p>
+    ${rec.c ? `<textarea id="rcode" readonly aria-label="Result code">${esc(code)}</textarea><div class="row"><button class="ghost" id="copy">Copy result code</button></div><p class="msg" id="copyMsg"></p>` : ""}
+  </section>
+  <section class="card"><h2>Answer review</h2>
+    <div class="row" style="margin-top:0"><button class="ghost" id="fWrong">Show incorrect only (${A.wrong.length})</button><button class="ghost" id="fAll">Show all 40</button></div>
+    <div id="rev"></div>
+  </section>`;
+  const drawRev = onlyWrong => {
+    document.getElementById("rev").innerHTML = run.qs.map((q, i) => {
+      const a = run.ans[i], ok = a === q.k; if (onlyWrong && ok) return "";
+      return `<div class="rev"><div class="tag">Question ${i + 1} &middot; Outcome ${q.lo}, AC ${q.ac} &middot; ${esc(q.topic)}</div>
+        <p class="st">${esc(q.stem)}</p>
+        <p><span class="${ok ? "ok" : "no"}">${ok ? "Correct" : a < 0 ? "Not answered" : "Incorrect"}</span>${a >= 0 && !ok ? `. Your answer: ${LETTERS[a]}. ${esc(q.opts[a])}` : ""}</p>
+        <p>Correct answer: <b>${LETTERS[q.k]}. ${esc(q.opts[q.k])}</b></p>
+        <p class="hint">Why: ${esc(explain(q))}</p></div>`;
+    }).join("") || "<p>No incorrect answers.</p>";
+  };
+  drawRev(A.wrong.length > 0);
+  document.getElementById("fWrong").onclick = () => drawRev(true);
+  document.getElementById("fAll").onclick = () => drawRev(false);
+  document.getElementById("pdf").onclick = () => saveFile("Unit301_" + rec.n.replace(/[^\p{L}0-9]+/gu, "_") + "_" + new Date(rec.ts).toISOString().slice(0, 10) + ".pdf", resultPdf(done), document.getElementById("pdfMsg"));
+  document.getElementById("again").onclick = () => { drop("last"); viewHome(); };
+  document.getElementById("home").onclick = () => { drop("last"); viewHome(); };
+  if (rec.c) {
+    document.getElementById("lb").onclick = () => viewBoard(rec.c);
+    document.getElementById("copy").onclick = async () => {
+      const m = document.getElementById("copyMsg"), ta = document.getElementById("rcode");
+      try { await navigator.clipboard.writeText(code); m.className = "msg ok"; m.textContent = "Copied. Paste it into a message to your tutor."; }
+      catch (e) { ta.focus(); ta.select(); m.className = "msg"; m.textContent = "Copying is blocked here. The code is selected: press Ctrl+C (Cmd+C on a Mac)."; }
+    };
+  }
+}
+
+/* ================= LEADERBOARD ================= */
+function viewBoard(code, note) {
+  clearInterval(timerId); window.scrollTo(0, 0); RUN = null;
+  const cls = load("classes", {})[code];
+  const all = load("results", []).filter(r => r.c === code);
+  const mode = load("boardMode", "best");
+  let rows = all;
+  if (mode === "best") { const best = {}; all.forEach(r => { const k = r.n.toLowerCase(); const b = best[k];
+    if (!b || r.s > b.s || (r.s === b.s && r.d < b.d)) best[k] = r; }); rows = Object.values(best); }
+  rows = rows.slice().sort((a, b) => b.s - a.s || a.d - b.d || a.ts - b.ts);
+  let rank = 0, prev = null;
+  const ranked = rows.map((r, i) => { if (!prev || r.s !== prev.s || r.d !== prev.d) rank = i + 1; prev = r; return {...r, rank}; });
+  const avg = rows.length ? Math.round(rows.reduce((t, r) => t + pct(r.s, r.t), 0) / rows.length) : 0;
+  const loAvg = LOS.map((l, i) => rows.length ? Math.round(rows.reduce((t, r) => t + pct(r.lo[i], l.q), 0) / rows.length) : 0);
+  app.innerHTML = `
+  <section class="card">
+    <h1>Leaderboard ${esc(code)}</h1>
+    ${cls && cls.name ? `<p class="lead">${esc(cls.name)}</p>` : ""}
+    <div class="facts"><div><b>${rows.length}</b><span>${mode === "best" ? "Students" : "Attempts"}</span></div><div><b>${rows.length ? avg + "%" : "None"}</b><span>Class average</span></div>
+      ${LOS.map((l, i) => `<div><b>${rows.length ? loAvg[i] + "%" : "None"}</b><span>Outcome ${l.n} average</span></div>`).join("")}</div>
+    ${rows.length ? `<p>${BANDS.map(b => pill(b.min, b.n + ": " + rows.filter(r => bandOf(pct(r.s, r.t)) === b).length)).join(" ")}</p>` : ""}
+    ${rows.length > 1 ? `<p class="hint">Weakest outcome for the class: Outcome ${loAvg.indexOf(Math.min(...loAvg)) + 1}. Ranked by score, then by shortest time.</p>` : ""}
+    ${rows.length ? `<p class="hint">${esc(BAND_NOTE)}</p>` : ""}
+    <div class="row"><button class="ghost" id="mode">${mode === "best" ? "Show every attempt" : "Show best attempt per student"}</button>${rows.length ? `<button class="ghost" id="lbPdf">Download leaderboard PDF</button>` : ""}<button class="ghost" id="home">Home</button></div>
+    <p class="msg" id="lbMsg"></p>
+    ${rows.length ? `<div class="scroll"><table class="stack"><thead><tr><th class="n">Rank</th><th>Name</th><th class="n">Score</th><th class="n">%</th><th>Band</th>${LOS.map(l => `<th class="n">LO${l.n}</th>`).join("")}<th class="n">Time</th><th class="n">Date</th></tr></thead><tbody>
+      ${ranked.map(r => `<tr><td class="n">${r.rank}</td><td>${esc(r.n)}</td><td class="n">${r.s}/${r.t}</td><td class="n">${pct(r.s, r.t)}%</td><td>${pill(pct(r.s, r.t))}</td>${LOS.map((l, i) => `<td class="n">${pill(pct(r.lo[i], l.q), pct(r.lo[i], l.q) + "%")}</td>`).join("")}<td class="n">${fmtTime(r.d)}</td><td class="n">${esc(new Date(r.ts).toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"2-digit"}))}</td></tr>`).join("")}
+    </tbody></table></div>` : `<p>No results for this class on this computer yet. Results appear here automatically when students finish on this computer, or you can add their result codes below.</p>`}
+  </section>
+  <section class="card"><h2>Add results from other computers</h2>
+    <p>Ask each student to copy the result code from their results page and send it to you. Paste one or more codes here, one per line.</p>
+    <textarea id="imp" aria-label="Result codes" placeholder="R301...."></textarea>
+    <div class="row"><button id="doImp">Add to leaderboard</button></div><p class="msg ${note ? "ok" : ""}" id="impMsg">${note ? esc(note) : ""}</p>
+  </section>
+  <section class="card"><h2>Manage this class</h2>
+    <p>Remove this class's results from this computer, for example at the end of the course.</p>
+    <button class="ghost" id="clr">Delete results for ${esc(code)}</button></section>`;
+  document.getElementById("mode").onclick = () => { save("boardMode", mode === "best" ? "all" : "best"); viewBoard(code); };
+  document.getElementById("home").onclick = () => viewHome();
+  if (rows.length) document.getElementById("lbPdf").onclick = () => saveFile("Unit301_leaderboard_" + code + ".pdf", boardPdf(code, cls, ranked, mode, avg, loAvg), document.getElementById("lbMsg"));
+  document.getElementById("doImp").onclick = () => {
+    const parts = document.getElementById("imp").value.split(/\s+/).filter(Boolean);
+    const store = load("results", []); let add = 0, dup = 0, bad = 0, other = 0;
+    parts.forEach(p => { const r = decodeResult(p); if (!r) { bad++; return; } if (r.c !== code) { other++; return; }
+      if (store.some(x => x.id === r.id)) { dup++; return; } store.push(r); add++; });
+    save("results", store);
+    const msg = [add + " added", dup ? dup + " already here" : "", other ? other + " for a different class" : "", bad ? bad + " not recognised (check the whole code was copied)" : ""].filter(Boolean).join(", ") + ".";
+    viewBoard(code, msg);
+  };
+  document.getElementById("clr").onclick = async () => {
+    if (!(await ask("Delete class results?", `<p>All results for ${esc(code)} on this computer will be deleted. Students' own copies and PDFs are not affected.</p>`, [{t:"Delete", v:1}, {t:"Cancel", v:0, ghost:1}]))) return;
+    save("results", load("results", []).filter(r => r.c !== code)); viewBoard(code, "Results for this class have been deleted.");
+  };
+}
+
+/* ================= PDF (built in the browser, no external library) ================= */
+const HW = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const WIN = {"\u2018":145,"\u2019":146,"\u201C":147,"\u201D":148,"\u2022":149,"\u2013":45,"\u2014":45,"\u2026":133,"\u20AC":128,"\u00B7":183};
+function winText(s) { let o = ""; for (const ch of String(s)) { const c = ch.codePointAt(0); if (WIN[ch]) o += String.fromCharCode(WIN[ch]); else if (c < 256) o += ch; else o += "?"; } return o; }
+function cw(c, bold) { const k = c.charCodeAt(0); const w = k >= 32 && k <= 126 ? HW[k - 32] : 556; return bold ? w * 1.07 : w; }
+class Pdf {
+  constructor() { this.W = 595.28; this.H = 841.89; this.M = 50; this.pages = []; this.add(); }
+  add() { this.cur = []; this.pages.push(this.cur); this.y = this.H - 56; }
+  tw(s, size, bold) { let w = 0; for (const c of s) w += cw(c, bold); return w * size / 1000; }
+  need(h) { if (this.y - h < 60) this.add(); }
+  txt(s, x, y, size, bold, rgb) { const e = s.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)"); this.cur.push((rgb ? rgb.join(" ") + " rg " : "") + `BT /${bold ? "F2" : "F1"} ${size} Tf ${x.toFixed(2)} ${y.toFixed(2)} Td (${e}) Tj ET` + (rgb ? " 0 g" : "")); }
+  wrap(s, size, bold, max) {
+    const out = []; let line = "";
+    winText(s).split(/\s+/).filter(Boolean).forEach(w => {
+      while (this.tw(w, size, bold) > max) { let i = w.length; while (i > 1 && this.tw(w.slice(0, i), size, bold) > max) i--; if (line) { out.push(line); line = ""; } out.push(w.slice(0, i)); w = w.slice(i); }
+      const t = line ? line + " " + w : w; if (this.tw(t, size, bold) > max && line) { out.push(line); line = w; } else line = t; });
+    if (line) out.push(line); return out;
+  }
+  p(s, o = {}) { const size = o.size || 10, bold = !!o.bold, ind = o.ind || 0, lh = size * 1.38;
+    const lines = this.wrap(s, size, bold, this.W - 2 * this.M - ind);
+    lines.forEach((l, i) => { this.need(lh); if (i === 0 && o.bullet) this.txt(String.fromCharCode(149), this.M + ind - 9, this.y - size, size, false); this.txt(l, this.M + ind, this.y - size, size, bold, o.rgb); this.y -= lh; });
+    this.y -= (o.after == null ? 4 : o.after); }
+  h(s, size) { this.need(size * 3); this.y -= size * 0.6; this.p(s, {size, bold:true, after:6}); }
+  rule() { this.need(8); this.cur.push(`0.75 G 0.6 w ${this.M} ${this.y.toFixed(2)} m ${(this.W - this.M).toFixed(2)} ${this.y.toFixed(2)} l S 0 G`); this.y -= 8; }
+  bar(frac, rgb) { this.need(10); const w = this.W - 2 * this.M; this.cur.push(`0.88 g ${this.M} ${(this.y - 6).toFixed(2)} ${w.toFixed(2)} 6 re f ${rgb ? rgb.join(" ") + " rg" : "0.1 g"} ${this.M} ${(this.y - 6).toFixed(2)} ${(w * frac).toFixed(2)} 6 re f 0 g`); this.y -= 14; }
+  cells(cols, vals, size, bold, colors) { this.need(size * 1.6); vals.forEach((v, i) => { const s = winText(v); const c = cols[i];
+      let fit = s; while (fit.length > 1 && this.tw(fit, size, bold) > c.w - 4) fit = fit.slice(0, -1);
+      const x = c.r ? c.x + c.w - this.tw(fit, size, bold) - 4 : c.x; this.txt(fit, x, this.y - size, size, bold || !!(colors && colors[i]), colors && colors[i]); }); this.y -= size * 1.6; }
+  out(footer) {
+    const n = this.pages.length, objs = [];
+    objs.push("<< /Type /Catalog /Pages 2 0 R >>");
+    objs.push(`<< /Type /Pages /Kids [${this.pages.map((_, i) => (5 + 2 * i) + " 0 R").join(" ")}] /Count ${n} >>`);
+    objs.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+    objs.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+    this.pages.forEach((pg, i) => {
+      const f = winText(footer + "   Page " + (i + 1) + " of " + n).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+      const content = pg.join("\n") + `\n0.4 g BT /F1 8 Tf ${this.M} 30 Td (${f}) Tj ET 0 g`;
+      objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${this.W} ${this.H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6 + 2 * i} 0 R >>`);
+      objs.push(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+    });
+    let s = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n"; const off = [];
+    objs.forEach((o, i) => { off.push(s.length); s += (i + 1) + " 0 obj\n" + o + "\nendobj\n"; });
+    const x = s.length;
+    s += "xref\n0 " + (objs.length + 1) + "\n0000000000 65535 f \n" + off.map(o => String(o).padStart(10, "0") + " 00000 n \n").join("");
+    s += "trailer\n<< /Size " + (objs.length + 1) + " /Root 1 0 R >>\nstartxref\n" + x + "\n%%EOF\n";
+    const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i) & 255; return b;
+  }
+}
+const FOOT = "Unit 301 Engineering health and safety practice test. Independent resource, not produced or endorsed by City & Guilds.";
+function resultPdf(done) {
+  const {run, rec} = done, A = analysis(done), d = new Pdf(), cls = load("classes", {})[rec.c];
+  d.p("Unit 301 Engineering health and safety", {size:18, bold:true, after:2});
+  d.p("Practice test report: City & Guilds 2850-32 Fabrication and Welding", {size:11, after:10});
+  d.rule();
+  [["Name", rec.n], ["Class code", rec.c ? rec.c + (cls && cls.name ? " (" + cls.name + ")" : "") : "None (individual practice)"], ["Date", fmtDate(rec.ts)],
+   ["Score", rec.s + " out of " + rec.t + " (" + A.p + "%)"], ["Result band", band(A.p)], ["Time taken", fmtTime(rec.d) + " of 60:00" + (done.timedOut ? " (time ran out)" : "")]]
+   .forEach(([k, v]) => { const col = k === "Result band" || k === "Score" ? bandOf(A.p).rgb : null; d.need(15); d.txt(winText(k), d.M, d.y - 10, 10, true); const ls = d.wrap(v, 10, !!col, d.W - 2 * d.M - 110); ls.forEach(l => { d.need(14); d.txt(l, d.M + 110, d.y - 10, 10, !!col, col); d.y -= 14; }); });
+  d.p(BAND_NOTE, {size:8.5, after:4});
+  d.h("Performance by learning outcome", 13);
+  A.los.forEach(l => { d.p("Outcome " + l.n + ": " + l.t + "   " + l.got + "/" + l.q + " (" + l.p + "%, " + band(l.p) + ")", {size:10, after:2}); d.bar(l.p / 100, bandOf(l.p).rgb); });
+  d.h("Where to improve", 13);
+  if (!A.wrong.length) d.p("Full marks. Try again to meet different versions of the same topics.");
+  else {
+    d.p("Focus first on Outcome " + A.order[0].n + " (" + A.order[0].p + "%)" + (A.order[1].p < 80 ? " and then Outcome " + A.order[1].n + " (" + A.order[1].p + "%)." : "."));
+    A.weakTopics.forEach(t => d.p(t.topic + " (AC " + t.ac + "). " + t.tip, {ind:12, bullet:true, after:3}));
+  }
+  d.h("Exam technique", 13);
+  EXAM_TIPS.forEach(t => d.p(t, {ind:12, bullet:true, after:3}));
+  d.h("Answer review", 13);
+  run.qs.forEach((q, i) => {
+    const a = run.ans[i], ok = a === q.k; d.need(70);
+    d.p("Question " + (i + 1) + "  |  Outcome " + q.lo + ", AC " + q.ac + "  |  " + (ok ? "Correct" : a < 0 ? "Not answered" : "Incorrect"), {size:9, bold:true, after:1});
+    d.p(q.stem, {size:10, after:2});
+    if (!ok && a >= 0) d.p("Your answer: " + LETTERS[a] + ". " + q.opts[a], {size:9.5, ind:12, after:1});
+    d.p("Correct answer: " + LETTERS[q.k] + ". " + q.opts[q.k], {size:9.5, ind:12, bold:!ok, after:1});
+    d.p("Why: " + explain(q), {size:9, ind:12, after:8});
+  });
+  if (rec.c) { d.h("Result code for your tutor", 13); d.p("Your tutor can paste this into the class leaderboard.", {size:9.5}); d.p(encodeResult(rec), {size:8.5}); }
+  return d.out(FOOT);
+}
+function boardPdf(code, cls, ranked, mode, avg, loAvg) {
+  const d = new Pdf();
+  d.p("Unit 301 practice test: class leaderboard", {size:18, bold:true, after:2});
+  d.p("Class " + code + (cls && cls.name ? " (" + cls.name + ")" : "") + ".  " + (mode === "best" ? "Best attempt per student" : "All attempts") + ".  Printed " + fmtDate(Date.now()) + ".", {size:10, after:4});
+  d.p("Class average " + avg + "% (" + band(avg) + ").  " + LOS.map((l, i) => "Outcome " + l.n + ": " + loAvg[i] + "%").join(".  ") + ".", {size:10, after:8});
+  d.rule();
+  const M = d.M, cols = [{x:M, w:26, r:1}, {x:M + 30, w:118}, {x:M + 150, w:40, r:1}, {x:M + 192, w:32, r:1}, {x:M + 228, w:58}, {x:M + 286, w:30, r:1}, {x:M + 318, w:30, r:1}, {x:M + 350, w:30, r:1}, {x:M + 382, w:30, r:1}, {x:M + 414, w:36, r:1}, {x:M + 452, w:43}];
+  const head = () => { d.cells(cols, ["#", "Name", "Score", "%", "Band", "LO1", "LO2", "LO3", "LO4", "Time", "Date"], 9, true); d.rule(); };
+  head();
+  ranked.forEach(r => { if (d.y < 80) { d.add(); head(); }
+    { const P = pct(r.s, r.t), lp = LOS.map((l, i) => pct(r.lo[i], l.q));
+      d.cells(cols, [String(r.rank), r.n, r.s + "/" + r.t, P + "%", band(P)].concat(lp.map(x => x + "%"), [fmtTime(r.d), new Date(r.ts).toLocaleDateString("en-GB", {day:"2-digit", month:"2-digit", year:"2-digit"})]), 9, false,
+        [null, null, null, bandOf(P).rgb, bandOf(P).rgb].concat(lp.map(x => bandOf(x).rgb), [null, null])); } });
+  d.y -= 6; d.p("Ranked by score, then by shortest time. " + BAND_NOTE, {size:8.5});
+  return d.out(FOOT);
+}
+
+/* ---------- start ---------- */
+(function init() {
+  const last = load("last", null), run = load("run", null);
+  if (run) viewHome(); else if (last && last.rec) viewResults(last); else viewHome();
+})();
+
+}
+</script>
+</body>
+</html>

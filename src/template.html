@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 301 Practice Test</title>
+<style>
+/* VOICE: calm, exam-room plain. IDEA: a clean printed answer sheet.
+   PICTURE: the question itself. COLOUR and TYPE: white paper, black ink, grey rules; system sans.
+   LAYOUT: one centred column, navigator grid beneath. */
+:root{color-scheme:light;--bg:#fff;--ink:#111;--mut:#5c5c5c;--line:#d6d6d6;--soft:#f4f4f4;--good:#1d6b35;--bad:#a3261d}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:880px;margin:0 auto;padding:0 max(4vw,16px)}
+header.top{border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;padding-top:14px;padding-bottom:14px}
+header.top strong{font-size:17px}
+header.top span{color:var(--mut);font-size:14px}
+main.wrap{padding-top:28px;padding-bottom:40px}
+h1{font-size:30px;line-height:1.15;margin:0 0 10px;text-wrap:balance}
+h2{font-size:20px;line-height:1.25;margin:0 0 10px}
+h3{font-size:16px;margin:18px 0 6px}
+p{margin:0 0 12px}
+.lead{color:var(--mut);max-width:62ch}
+.card{border:1px solid var(--line);border-radius:6px;padding:22px;margin-bottom:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.grid2 .card{margin:0}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input[type=text],textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid #9a9a9a;border-radius:4px;background:#fff;color:var(--ink)}
+textarea{min-height:110px;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid #111;outline-offset:2px}
+.hint{font-size:13px;color:var(--mut);margin-top:4px}
+button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:9px 18px;border-radius:4px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:var(--ink)}
+button.link{background:none;border:0;color:var(--ink);text-decoration:underline;padding:6px 0;min-height:auto}
+button:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.msg{min-height:1.4em;font-size:14px;margin-top:10px}
+.msg.err{color:var(--bad)}.msg.ok{color:var(--good)}
+.code{font:700 26px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.04em;padding:10px 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0 4px}
+.facts div{border-top:2px solid var(--ink);padding-top:6px}
+.facts b{display:block;font-size:22px}
+.facts span{font-size:13px;color:var(--mut)}
+/* test */
+.bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;padding:10px 0;margin-bottom:22px;font-size:14px}
+.timer{font:700 18px ui-monospace,Consolas,monospace;white-space:nowrap}
+.timer.low{color:var(--bad)}
+.qnum{font-size:14px;color:var(--mut);margin-bottom:6px}
+.stem{font-size:20px;line-height:1.4;font-weight:600;margin:0 0 18px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;background:#fff;color:var(--ink);border:1px solid #9a9a9a;font-weight:400;font-size:16px;padding:12px 14px;line-height:1.45}
+.opt .l{flex:none;width:28px;height:28px;border:1px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px}
+.opt[aria-checked=true]{border:2px solid var(--ink);background:var(--soft);padding:11px 13px}
+.opt[aria-checked=true] .l{background:var(--ink);color:#fff}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin:22px 0}
+.ctrl .sp{flex:1}
+.nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;margin:10px 0}
+.nav button{min-height:40px;padding:0;background:#fff;color:var(--ink);border:1px solid #9a9a9a;font-weight:500;position:relative}
+.nav button.ans{background:#333;color:#fff;border-color:#333}
+.nav button.cur{outline:3px solid var(--ink);outline-offset:1px}
+.nav button.flg::after{content:"";position:absolute;top:0;right:0;border-style:solid;border-width:0 11px 11px 0;border-color:transparent var(--bad) transparent transparent}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut)}
+.legend i{display:inline-block;width:14px;height:14px;border:1px solid #9a9a9a;vertical-align:-2px;margin-right:5px}
+.legend i.a{background:#333}.legend i.f{background:linear-gradient(225deg,var(--bad) 35%,#fff 36%)}
+.keys{font-size:13px;color:var(--mut)}
+/* results */
+.big{font-size:52px;font-weight:700;line-height:1}
+.lorow{display:grid;grid-template-columns:minmax(0,1fr) 64px 56px;gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.meter{grid-column:1/-1;height:8px;background:#e8e8e8;border-radius:4px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ink)}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+ul.tips{padding-left:20px;margin:6px 0 0}ul.tips li{margin-bottom:8px}
+.rev{border-top:1px solid var(--line);padding:14px 0}
+.rev .tag{font-size:13px;color:var(--mut)}
+.rev .st{font-weight:600;margin:4px 0 6px}
+.rev .ok{color:var(--good);font-weight:700}.rev .no{color:var(--bad);font-weight:700}
+.rev p{margin:2px 0;font-size:15px}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;line-height:1.5;white-space:nowrap}
+.facts .pill{font-size:16px;padding:4px 14px}
+.badge{display:inline-block;border:1px solid var(--ink);border-radius:3px;padding:1px 8px;font-size:13px;font-weight:600}
+/* board */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.foot{border-top:1px solid var(--line);padding-top:14px;padding-bottom:30px;font-size:13px;color:var(--mut)}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal.on{display:flex}
+.modal .box{background:#fff;border-radius:6px;max-width:460px;width:100%;padding:22px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+@media(max-width:600px){h1{font-size:25px}.stem{font-size:18px}.card{padding:16px}.big{font-size:42px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut);font-size:13px}}
+@media print{header.top,.bar,.ctrl,.row,.foot{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><strong>Unit 301 Engineering health and safety</strong><span>Practice test for City &amp; Guilds 2850-32 Fabrication and Welding</span></div></header>
+<main id="app" class="wrap"><p>Loading the practice test...</p></main>
+<footer class="wrap foot">Independent practice resource written against the published City &amp; Guilds unit 301 specification (learning outcomes, assessment criteria and test weighting). It is not produced or endorsed by City &amp; Guilds. Names, answers and results are kept only in this browser on this computer and are never sent anywhere.</footer>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="box"><h2 id="mTitle"></h2><div id="mBody"></div><div class="row" id="mBtns"></div></div></div>
+<script>
+{
+/*BANK*/
+/*APP*/
+}
+</script>
+</body>
+</html>
