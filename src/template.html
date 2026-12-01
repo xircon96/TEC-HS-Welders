@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Unit 301 Practice Test</title>
+<title>TEC Practice Tests</title>
 <style>
 /* VOICE: calm, exam-room plain. IDEA: a clean printed answer sheet.
    PICTURE: the question itself. COLOUR and TYPE: white paper, black ink, grey rules; system sans.
@@ -27,9 +27,10 @@ p{margin:0 0 12px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
 .grid2 .card{margin:0}
 label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
-input[type=text],textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid #9a9a9a;border-radius:4px;background:#fff;color:var(--ink)}
+input[type=text],textarea,select{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid #9a9a9a;border-radius:4px;background:#fff;color:var(--ink)}
+select{appearance:auto;cursor:pointer}
 textarea{min-height:110px;font-family:ui-monospace,Consolas,monospace;font-size:13px}
-input:focus,textarea:focus,button:focus-visible{outline:3px solid #111;outline-offset:2px}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #111;outline-offset:2px}
 .hint{font-size:13px;color:var(--mut);margin-top:4px}
 button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:9px 18px;border-radius:4px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
 button.ghost{background:#fff;color:var(--ink)}
@@ -104,9 +105,9 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><strong>Unit 301 Engineering health and safety</strong><span>Practice test for City &amp; Guilds 2850-32 Fabrication and Welding</span></div></header>
+<header class="top"><div class="wrap"><strong id="hTitle">TEC practice tests</strong><span>City &amp; Guilds 2850 Level 3 Diploma in Engineering</span></div></header>
 <main id="app" class="wrap"><p>Loading the practice test...</p></main>
-<footer class="wrap foot">Independent practice resource written against the published City &amp; Guilds unit 301 specification (learning outcomes, assessment criteria and test weighting). It is not produced or endorsed by City &amp; Guilds. Names, answers and results are kept only in this browser on this computer and are never sent anywhere.</footer>
+<footer class="wrap foot">Independent practice resource written against the published City &amp; Guilds 2850 Level 3 unit specifications (learning outcomes, assessment criteria and test weighting) for Unit 301 Engineering health and safety and Unit 302 Engineering principles. It is not produced or endorsed by City &amp; Guilds. Names, answers and results are kept only in this browser on this computer and are never sent anywhere.</footer>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="box"><h2 id="mTitle"></h2><div id="mBody"></div><div class="row" id="mBtns"></div></div></div>
 <script>
 {
